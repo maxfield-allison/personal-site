@@ -1,7 +1,7 @@
 import shareCards from '../data/share-cards.json';
 
 // Social scrapers cache by image URL. Bump with a change to a card.
-export const OG_VERSION = 6;
+export const OG_VERSION = '6.1';
 
 /** Site-relative URL of a page's share card, e.g. ogCard('about'). */
 export const ogCard = (name: string) => `/og/${name}.png?v=${OG_VERSION}`;
