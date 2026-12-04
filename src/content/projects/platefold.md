@@ -1,70 +1,90 @@
 ---
 title: Plate|Fold
-summary: Generated technical documents were easy for me to produce and awkward for other people to read. Plate|Fold turns them into PDFs with room for the diagrams.
-license: https://opensource.org/licenses/MIT
-kind: independent software
-problem: Readers needed generated Markdown and Mermaid documentation in a familiar format, with diagrams they could read.
-outcome: Released a multi-format PDF tool with per-figure page sizing and desktop, command-line and server interfaces.
-role: Product direction, architecture decisions and releases; AI-assisted implementation
+summary: Keeps diagrams and tables readable in PDF by measuring them and choosing a placement that fits, from a text column to a page sized for the figure.
+lead: A diagram can fit on a page and still be unreadable. Plate|Fold measures figures and chooses where to put them, so a document can keep its text readable without squeezing every wide table into the same column.
+description: 'The product decisions behind Plate|Fold: measuring wide figures, sharing a rendering engine and stating the practical limits of document conversion.'
+eyebrow: Document conversion · Open source
+kind: Document conversion
+role: I defined the requirements and rendering behavior, directed agent implementation and tested installs. I approve the releases.
+studyRole: I defined requirements, chose the architecture and placement behavior, tested my installs and approve releases. Agents implemented code, tests and documentation under my direction. The implementation technologies describe the product, rather than a list of languages I claim to write personally.
 stack:
-  - Python
-  - TypeScript
-  - Rust / Tauri
-  - Chromium
+- Tauri desktop
+- Packaged Python worker
+- Chromium rendering
+- Shared rendering engine
 links:
-  - label: Product
-    url: https://platefold.page
-  - label: GitHub
-    url: https://github.com/maxfield-allison/platefold
-  - label: Documentation
-    url: https://maxfield-allison.github.io/platefold/
+- label: Product
+  url: https://platefold.page
+- label: GitHub
+  url: https://github.com/maxfield-allison/platefold
+- label: Documentation
+  url: https://maxfield-allison.github.io/platefold/
+- label: Get v1.0.3
+  url: https://github.com/maxfield-allison/platefold/releases/tag/v1.0.3
+  secondary: true
+- label: Source reference
+  url: https://maxfield-allison.github.io/platefold/assets/samples/ladder-tour.pdf
+  secondary: true
+license: https://opensource.org/licenses/MIT
+signal: live
+state: Released · v1.0.3
+glance:
+  kind: pages
+  caption: A figure can stay in the text column, move to landscape or larger paper, or receive a page sized to its dimensions.
+  tracks:
+  - steps:
+    - title: Documents
+      lines:
+      - Markdown with Mermaid diagrams
+      - CSV, TSV, DOCX and XLSX
+    - title: Plate|Fold
+      lines:
+      - Measures each figure and table
+      - Chooses a page that fits it
+      key: true
+    - title: A page that fits
+      lines:
+      - Text column
+      - Landscape page
+      - Larger sheet
+      - Page sized to the figure
+  facts:
+  - value: '4'
+    label: page choices per figure
+  - value: '3'
+    label: ways to run it, desktop, command line and server
+problem: I needed documentation to reach people in formats they were comfortable reading. A normal PDF text column worked for prose, but wide diagrams and tables became difficult to read when reduced to fit it. The conversion needed to account for the figure, rather than treat fitting inside the page as success.
+outcome: Plate|Fold provides one rendering approach through desktop, command-line and browser-server routes, with figure placement as an explicit product decision. The released tool handles several document inputs while keeping conversion limits visible. Readability is the reason for the page choices; perfect reproduction of every source format is not a claim the evidence supports.
 featured: true
-order: 7
+order: 2
 date: 2026-10-27
 draft: false
 ---
 
-## The reader shouldn't need my workflow
+## Problem
 
-For another project, I'd built a system that generated documentation as Markdown files. I used Mermaid diagrams to explain how things fit together. Most of the people who needed those documents weren't familiar with Markdown, and I didn't want to make them learn a new set of tools just to read the result. PDF let them use software they already had while I kept the workflow that produced the documentation.
+I needed documentation to reach people in formats they were comfortable reading. A normal PDF text column worked for prose, but wide diagrams and tables became difficult to read when reduced to fit it. The conversion needed to account for the figure, rather than treat fitting inside the page as success.
 
-Getting a useful PDF was harder. Some converters didn't support Mermaid, and a diagram was still unreadable if the export squeezed all its labels into the text column. That's why I started md2pdf, the small utility that became Plate|Fold.
+## Let the figure affect the page
 
-## Give the figure a page that fits
+Plate|Fold measures figures before choosing their placement. A figure may fit within the text column. A wider one may need a landscape page, larger paper or a page sized to the figure itself. Those are different outcomes, and forcing all of them into the same page dimensions would lose the point.
 
-Plate|Fold measures each figure and looks for a page that keeps it readable. It starts with the text column, then tries a landscape page, a larger sheet, or a page sized to the figure.
+The design keeps the rendering engine shared across a desktop app, command-line interface and authenticated Linux browser server. The desktop application uses Tauri with a packaged Python worker, and Chromium participates in rendering. I wanted the document behavior to stay coherent across those entry points rather than become three separate products with three different answers.
 
-That lets a wide diagram have its own page while the rest of the document stays on normal-sized pages. Tables follow the same process.
+This is the part I own: what should happen when the input is too wide, which choices the product makes and what it should tell the person using it. Agents implemented the code and tests under my direction. I tested installs and remain responsible for the released behavior.
 
-<figure class="placement-example">
-  <p class="placement-example__title">More room when the figure needs it</p>
-  <ol class="placement-options">
-    <li><strong>Text column</strong><span>Keep a small figure in the text column.</span></li>
-    <li><strong>Landscape page</strong><span>Use a landscape page to give a wider figure more room.</span></li>
-    <li><strong>Larger sheet</strong><span>Use a larger page when landscape still isn't enough.</span></li>
-    <li><strong>Custom page</strong><span>Size the page to the figure's proportions.</span></li>
-  </ol>
-  <figcaption>This illustrates the page-selection process. <a href="https://maxfield-allison.github.io/platefold/assets/samples/ladder-tour.pdf">Open the sample PDF to see the actual output.</a></figcaption>
-</figure>
+## Several useful routes into PDF
 
-## Build around the renderer
+The documented inputs include Markdown with Mermaid diagrams, CSV, TSV, DOCX and XLSX. Legacy DOC, ODT and RTF require a separately installed converter. That requirement belongs in the instructions before someone discovers it through a failed conversion.
 
-The original tool was Windows-focused. I wanted a product people could use from a desktop, a command line or a browser, and I wanted it to handle more than Markdown.
+Release v1.0.3 includes Windows x64 and Linux x86-64 desktop packages, a signed and notarized Apple Silicon macOS package, the CLI and container images. Those release artifacts don't all have the same depth of hands-on testing. macOS has less than Windows and Linux, which is a limit worth keeping visible.
 
-I chose to keep the rendering engine and build other interfaces around it. The desktop app uses Tauri with a packaged Python worker. The command line and authenticated Linux browser server use the same conversion engine, so adding a way to use the tool doesn't mean replacing the renderer.
+## Conversion has boundaries
 
-The supported inputs grew beyond Markdown to include CSV, TSV, DOCX and XLSX. DOC, ODT and RTF require a separately installed converter. Word documents are reflowed into Plate|Fold's layout, and spreadsheets become sections and tables. Supporting more formats is part of the plan; the current release doesn't try to reproduce every document page for page.
+Word documents are reflowed. Spreadsheets become sections and tables; Excel charts aren't converted. Fonts can change pagination. Someone who needs exact reproduction of an original Office document should understand those differences before relying on the result.
 
-## My own installs changed the product
+Exported PDFs have tagged structure and automated accessibility checks. That is useful work, but it doesn't establish PDF/UA or WCAG conformance. I don't want a product description to turn a specific check into a broader promise it hasn't demonstrated.
 
-I set the requirements and reviewed the architectural choices, with AI agents writing the implementation and helping with tests and documentation.
+## Outcome
 
-Dark exports had white margins. The installer took too long to unpack its files. I wanted the workspace to stay put as the content changed. That feedback led to changes in the output and interface. Later, exporting a 92-page CSV exposed a preview that was doing the work of paginating the whole document before showing its first page.
-
-I also wanted accessibility considered from the first release. The output includes tagged PDF structure and automated checks. That is useful work, but it does not establish PDF/UA or WCAG conformance, and the product does not claim either.
-
-## From a useful utility to a public release
-
-[Plate|Fold 1.0.3](https://github.com/maxfield-allison/platefold/releases/tag/v1.0.3) ships Windows x64 and Linux x86-64 desktop packages, a signed and notarized Apple Silicon macOS package, command-line interfaces and container images. Release checks cover the packaged files as well as the source, including the installation and update paths listed in the platform documentation.
-
-There are limits. Font differences can change pagination, Excel charts are not converted, and macOS has less hands-on testing than Windows and Linux. The documentation spells those out so people can decide whether the tool fits their work.
+Plate|Fold provides one rendering approach through desktop, command-line and browser-server routes, with figure placement as an explicit product decision. The released tool handles several document inputs while keeping conversion limits visible. Readability is the reason for the page choices; perfect reproduction of every source format is not a claim the evidence supports.

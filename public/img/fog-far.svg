@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" preserveAspectRatio="none">
+  <!-- A tileable fog texture, used as a CSS mask so the page's theme supplies the colour. -->
+  <defs>
+    <filter id="n" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.011" numOctaves="4" seed="11" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -0.75"/>
+    </filter>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#777"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="m"><rect width="960" height="400" fill="url(#g)"/></mask>
+  </defs>
+  <rect width="960" height="400" filter="url(#n)" mask="url(#m)"/>
+</svg>

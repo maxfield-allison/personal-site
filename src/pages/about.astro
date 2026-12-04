@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import DocSection from '../components/DocSection.astro';
+import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
+import { ogCard } from '../lib/og';
 
 const recognition = [
   'Specialist of the Quarter (x2) and Specialist of the Year',
@@ -10,55 +12,66 @@ const recognition = [
 ];
 ---
 
-<Layout title="About · Maxfield Allison" description="I'm Maxfield. I work with enterprise customers on Azure platforms, run a homelab, and write about what I'm figuring out." ogImage="/og/about.png?v=3">
-  <article class="page-shell pt-16 pb-8">
-    <div class="grid gap-4 md:gap-10 md:grid-cols-[var(--rail)_minmax(0,1fr)]">
-    <p class="eyebrow md:pt-5">About Me</p>
-    <div>
-    <h1 class="font-serif text-[2.75rem] leading-tight mt-4 mb-8">Maxfield Allison</h1>
-    <div class="measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
-      <p class="text-xl font-serif text-[var(--color-ink)]">I design enterprise infrastructure, argue for it, and then run it.</p>
-      <p>I've spent ten years working with enterprise customers, starting in field support and becoming the global owner of an output-management platform on Azure. It serves thousands of devices across four regions. When it stops, people can't print, and in parts of that business printing isn't optional.</p>
-      <p>I'm the person an issue comes to when the regional teams need help, and I approve production changes to the platform. That often means following a problem into a system another team owns. In one case, stopping our application services made DNS work again. Starting them brought the failures back. I worked through it with the firewall vendor and the customer's security team until we found the configuration faults and got them corrected.</p>
-      <p>I've also been involved in the architecture decisions, from the move into Azure to regional redundancy. When we needed a test environment, I worked out the design and resource requirements across three organizations and made the business case that got it funded. The platform teams own the provisioning. <a href="/projects/test-environment">Getting it approved</a> took a lot more work than the design.</p>
-      <p>Better documentation and self-service have been a big part of the job too. Platform support tickets fell 38% year over year, measured in the customer's ServiceNow. I'm now reworking the account's operational information so AI agents and Microsoft Power Automate flows have something useful to work from.</p>
-    </div>
-    </div>
-    </div>
-  </article>
+<Layout title="About Maxfield Allison" description="Maxfield Allison on enterprise application ownership, independent software design, working with agents and teaching people to use AI." ogImage={ogCard('about')} ogAlt="About Maxfield Allison · Building software, running systems and teaching.">
+  <PageHead label="About Max" title="I like understanding why it works." lead="At work I look after an enterprise application. At home I run a lab, build tools for problems I keep running into and figure out which parts of that work I can give to an agent." />
 
-  <DocSection label="The Tools" spacing="tight">
-    <h2 class="font-serif text-2xl font-semibold mb-4 mt-0">How I Use AI</h2>
+  <section class="wrap doc-section doc-first" data-reveal>
+    <div class="doc-body measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
+      <h2>Staying with a platform</h2>
+      <p>My title at Ricoh USA, Inc. is Senior Specialist, Technical Account Support, in Customer Engineering Services. I'm the application owner and single global escalation point for an enterprise output-management platform on Azure. It serves thousands of devices across four global regions.</p>
+      <p>That work includes contributing to architecture decisions, defining requirements, making business cases and coordinating changes with platform, security and vendor teams. Other teams own cloud provisioning and several of the network and security layers. I need to understand those boundaries well enough to get a problem to the right people and keep it moving.</p>
+    </div>
+  </section>
+
+  <DocSection label="Independent software" spacing="tight">
+    <h2>Making a problem small enough to solve</h2>
     <div class="measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
-      <p>I use AI a lot, and I spend a lot of that time asking questions. What already exists? Why this approach? What would make it fail? Agents can investigate those questions and implement changes while I work through the choices with them. With dnsweaver, they write the code. I decide what the tool should do and whether it's ready for a release.</p>
-      <p>That gives me room to explore things I might otherwise leave alone, or to have a proposed design challenged before committing to it. I still need to understand the system well enough to make the call. I've written more about <a href="https://probablyfine.dev/blog/how-i-use-ai?utm_source=maxfieldallison&utm_medium=site&utm_campaign=about" data-umami-event="outbound-probablyfine">how I use AI</a> and the parts of this process I'm still figuring out.</p>
+      <p>My independent projects usually start with something that keeps getting in the way. Container services were changing more often than I wanted to maintain DNS by hand. dnsweaver grew from that problem. Documents needed to reach people in familiar software, but wide diagrams became difficult to read. Plate|Fold grew from that one.</p>
+      <p>I spend time deciding what a tool should own and where it should stop. dnsweaver separates service discovery from DNS providers. Vacancyd separates available capacity from permission to borrow it. The enterprise test-environment proposal needed representative routing without expanding my production authority. Different settings, but the boundaries make a practical difference.</p>
     </div>
   </DocSection>
 
-  <DocSection label="At Home" spacing="tight">
-    <h2 class="font-serif text-2xl font-semibold mb-4 mt-0">Still Playing with Computers</h2>
+  <DocSection label="AI" spacing="tight">
+    <h2>What I do with AI</h2>
     <div class="measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
-      <p>Games got me into computers long before I had a job working with them. I played DOS games beside my mom, learned to fix my own machines, and eventually hosted servers for friends. <a href="https://probablyfine.dev/blog/i-just-wanted-to-play-games?utm_source=maxfieldallison&utm_medium=site&utm_campaign=about" data-umami-event="outbound-probablyfine">I just wanted to play games</a> is the start of that story.</p>
-      <p>The homelab came later, initially so I could watch movies. Now I'm hosting AI services and working on self-hosted replacements for the things I'd otherwise use Google for. There's Kubernetes and a Proxmox cluster with Ceph underneath, which is quite a lot of infrastructure for a hobby. I enjoy it. Some of what I learn turns out to be useful at work, but I'd be doing this regardless.</p>
+      <p>Agents implement much of the code in my independent software. I define the problem, work through architectural choices, direct implementation and reviews, test behavior and approve releases. I use the tools heavily, and I want that to be clear when someone evaluates my work.</p>
+      <p>An agent's answer can be wrong. A passing test can answer a narrower question than the one I meant to ask. I try to check the result independently and understand the choices before asking someone else to rely on them. Shipping quickly doesn't settle whether the software is correct or useful.</p>
+      <p>I also work on the systems around agents: how to collect evidence without repeatedly reconstructing it, how to keep concurrent work separate and how to use context more carefully. I enjoy the design questions, including the ones I haven't settled.</p>
     </div>
   </DocSection>
 
-  <DocSection label="Experience" spacing="tight">
-    <h2 class="font-serif text-2xl font-semibold mb-4 mt-0">Experience</h2>
-    <p class="measure text-[var(--color-ink-dim)] leading-relaxed">My resume has <a href="/resume">the roles, projects, and technical detail</a>, including the path from field support to the work I do now.</p>
-    <h3 class="font-serif text-xl font-semibold mt-6 mb-3">Recognition</h3>
+  <DocSection label="Teaching" spacing="tight">
+    <h2>Explaining it to someone else</h2>
+    <div class="measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
+      <p>A colleague asked about using AI more efficiently. We went through when a smaller model would do the job and how tool descriptions take up room in the model's context even when the tools go unused.</p>
+      <p>I like starting with what someone is trying to do. Once they know why a tool helps with that job, they can make the next call themselves.</p>
+    </div>
+  </DocSection>
+
+  <DocSection label="At home" spacing="tight">
+    <h2>There was a game first</h2>
+    <div class="measure space-y-5 text-[var(--color-ink-dim)] leading-relaxed">
+      <p>Games led me into computers and networking. StarCraft's map editor, Sims mods and playing with friends gave me reasons to experiment. The home lab is still a hobby I'd pursue without a career benefit. These days I often find myself choosing an interesting systems project over another game.</p>
+      <p><a href="https://probablyfine.dev" rel="noopener" data-umami-event="outbound-probablyfine">Writing, games and the lab at ProbablyFine</a></p>
+    </div>
+  </DocSection>
+
+  <DocSection label="Résumé" spacing="tight">
+    <h2>Experience and credentials</h2>
+    <p class="measure text-[var(--color-ink-dim)] leading-relaxed"><a href="/resume">Read my résumé</a> for roles, certifications and selected work.</p>
+    <h3>Recognition</h3>
     <ul class="list-disc pl-5 space-y-2 text-[var(--color-ink-dim)] leading-relaxed">
       {recognition.map((r) => <li>{r}</li>)}
     </ul>
   </DocSection>
 
-  <DocSection label="Say Hello" spacing="tight">
-    <h2 class="font-serif text-2xl font-semibold mb-4 mt-0">Let’s Talk</h2>
-    <p class="measure text-[var(--color-ink-dim)] leading-relaxed mb-4">If there's a project or a role you think I'd be a good fit for, I'd like to hear about it.</p>
-    <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-      <a href="mailto:maxfield.allison@gmail.com" data-umami-event="email-click" class="inline-flex items-center min-h-11 gap-1.5"><Icon name="email" size={14} /> Email</a>
-      <a href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin" class="inline-flex items-center min-h-11 gap-1.5"><Icon name="linkedin" size={14} /> LinkedIn</a>
-      <a href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky" class="inline-flex items-center min-h-11 gap-1.5"><Icon name="bluesky" size={14} /> Bluesky</a>
+  <DocSection label="Contact" spacing="tight">
+    <h2>Get in touch</h2>
+    <p class="measure text-[var(--color-ink-dim)] leading-relaxed mb-4">Questions about the work are welcome at hello@maxfieldallison.com.</p>
+    <div class="section-actions">
+      <a class="button" href="mailto:hello@maxfieldallison.com" data-umami-event="email-click"><Icon name="email" size={16} /> Email Max</a>
+      <a class="button button-quiet" href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin"><Icon name="linkedin" size={16} /> LinkedIn</a>
+      <a class="button button-quiet" href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky"><Icon name="bluesky" size={16} /> Bluesky</a>
     </div>
   </DocSection>
 </Layout>

@@ -1,64 +1,19 @@
-// Generate a per-page OG social card for each key route + project case study.
-//   static pages (config below)      -> public/og/<name>.png (1200x630)
-//   src/content/projects/<slug>.md   -> public/og/<slug>.png (1200x630)
-// Runs automatically as a prebuild step; also `pnpm og:pages`.
-//
-// Reuses the site brand (green accent) and the same template family as
-// scripts/og.svg. Output is a build artifact (public/og/ is gitignored), so new
-// pages/case studies get a card automatically on the next build with no
-// committed binaries. Fonts: names 'DejaVu Sans'/'DejaVu Sans Mono' explicitly
-// so the Docker build stage (which apk-adds ttf-dejavu) renders real glyphs and
-// not tofu (node:alpine ships no fonts).
+// Publish the fixed share imagery and render cards for new case studies.
+// public/og is generated. The checked-in cards keep their encoding and
+// typography across hosts with different font and image libraries.
+import { copyFile, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { load } from 'js-yaml';
 import sharp from 'sharp';
-import { readdir, readFile, mkdir } from 'node:fs/promises';
+import shareCards from '../src/data/share-cards.json' with { type: 'json' };
 
 const PROJECTS_DIR = 'src/content/projects';
 const OUT_DIR = 'public/og';
-
-// Static pages get a hand-tuned title + subtitle. Case studies are derived from
-// project frontmatter below.
-const PAGES = [
-  {
-    name: 'about',
-    title: 'About',
-    subtitle: 'Enterprise platforms, a homelab, and what I am figuring out.',
-  },
-  {
-    name: 'projects',
-    title: 'Work',
-    subtitle: 'The projects and the decisions behind them.',
-  },
-  {
-    name: 'resume',
-    title: 'Resume',
-    subtitle: 'Platform engineering and AI enablement. Alabaster, Alabama.',
-  },
-  {
-    name: 'uses',
-    title: 'Uses',
-    subtitle: 'What I use in the lab, and what each tool does for me.',
-  },
-  {
-    name: 'notes',
-    title: 'Field Notes',
-    subtitle: 'Notes from troubleshooting and running the lab.',
-  },
-  {
-    name: 'pets',
-    title: 'Appendix A',
-    subtitle: 'Back matter. The animals that run the house.',
-  },
-];
+const SOURCE_DIR = 'src/assets/share-cards';
 
 function frontmatter(md) {
-  const m = md.match(/^---\n([\s\S]*?)\n---/);
-  if (!m) return {};
-  const out = {};
-  for (const line of m[1].split('\n')) {
-    const kv = line.match(/^(\w+):\s*(.*)$/);
-    if (kv) out[kv[1]] = kv[2].replace(/^["']|["']$/g, '');
-  }
-  return out;
+  const block = md.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  return block ? load(block[1]) : null;
 }
 
 function wrap(text, maxChars = 40, maxLines = 2) {
@@ -85,47 +40,102 @@ function escapeXml(s) {
   return s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
 }
 
-function svg(title, subtitle) {
-  const subLines = wrap(subtitle);
-  const subTspans = subLines
-    .map((l, i) => `<text x="80" y="${360 + i * 48}" font-family="'DejaVu Sans', system-ui, sans-serif" font-size="34" fill="#555c56">${escapeXml(l)}</text>`)
+// The card follows the site: a dark frame over the arrival photograph, a sage
+// kicker with its rule, a heavy sans title and a status light at the foot.
+// Text is drawn on a transparent layer and composited over the photo, so the
+// photo never passes through librsvg.
+//
+// Fonts are the ones fontconfig can see inside the build container
+// (ttf-dejavu), not the site's webfonts: librsvg resolves by family name
+// against installed system fonts. DejaVu Sans Bold stands in for Archivo.
+const SANS = "'DejaVu Sans', 'Liberation Sans', sans-serif";
+const MONO = "'DejaVu Sans Mono', 'Liberation Mono', monospace";
+const PHOTO = 'public/images/arrival/hybrid-wide-1600.webp';
+
+function svg({ title, subtitle }) {
+  // Widths are set for DejaVu Sans Bold, about 0.63em a character: one line
+  // of up to 20 characters at 76px, otherwise two of up to 30 at 60px.
+  const titleLines = title.length <= 20 ? [title] : wrap(title, 30, 2);
+  const titleSize = titleLines.length > 1 ? 60 : 76;
+  const titleTop = 250;
+  const titleText = titleLines
+    .map((l, i) => `<text x="80" y="${titleTop + i * (titleSize + 6)}" font-family="${SANS}" font-size="${titleSize}" font-weight="700" letter-spacing="-2" fill="#f2f3f1">${escapeXml(l)}</text>`)
     .join('\n  ');
-  // A title page in the document system: mono kicker, serif title, and the
-  // thick-thin ledger rule that marks a major boundary everywhere else on the
-  // site. Serif is the whole point — it is what separates this card from
-  // probablyfine.dev's, exactly as it separates the two sites.
-  //
-  // Fonts here are the ones fontconfig can see inside the build container
-  // (ttf-dejavu), not the site's webfonts: librsvg resolves by family name
-  // against installed system fonts, and DejaVu Serif is the serif that ships.
-  // The card reads as a serif document even though it is not Source Serif 4.
+  const subTop = titleTop + (titleLines.length - 1) * (titleSize + 6) + 70;
+  const subText = wrap(subtitle, 50, 2)
+    .map((l, i) => `<text x="80" y="${subTop + i * 46}" font-family="${SANS}" font-size="32" fill="#c3c8c2">${escapeXml(l)}</text>`)
+    .join('\n  ');
   return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="#f4f0e8"/>
-  <text x="80" y="118" font-family="'DejaVu Sans Mono', monospace" font-size="24" letter-spacing="3" fill="#555c56">MAXFIELDALLISON.COM</text>
-  <rect x="80" y="150" width="1040" height="3" fill="#b5beb3"/>
-  <rect x="80" y="157" width="1040" height="1" fill="#b5beb3"/>
-  <text x="78" y="290" font-family="'DejaVu Serif', Georgia, serif" font-size="76" font-weight="600" fill="#262d29">${escapeXml(title)}</text>
-  ${subTspans}
-  <rect x="80" y="516" width="1040" height="1" fill="#b5beb3"/>
-  <text x="80" y="562" font-family="'DejaVu Sans Mono', monospace" font-size="22" fill="#275846">Architecture / Platforms / Open source</text>
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0e0f11" stop-opacity="0.97"/>
+      <stop offset="0.48" stop-color="#0e0f11" stop-opacity="0.86"/>
+      <stop offset="1" stop-color="#0e0f11" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#0e0f11" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0e0f11" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <rect width="1200" height="630" fill="url(#foot)"/>
+  <rect x="80" y="129" width="36" height="2" fill="#a4d2ae"/>
+  <text x="132" y="138" font-family="${MONO}" font-size="22" letter-spacing="4" fill="#a4d2ae">MAXFIELDALLISON.COM</text>
+  ${titleText}
+  ${subText}
+  <circle cx="88" cy="548" r="7" fill="#a4d2ae"/>
+  <circle cx="88" cy="548" r="13" fill="#a4d2ae" fill-opacity="0.2"/>
+  <text x="112" y="556" font-family="${MONO}" font-size="22" fill="#d9ddd8">Architecture / Platforms / Open source</text>
 </svg>`;
 }
 
+let photo;
+async function card(entry, out) {
+  photo ??= await sharp(PHOTO).resize(1200, 630, { fit: 'cover', position: 'right' }).modulate({ brightness: 0.85 }).toBuffer();
+  await sharp(photo)
+    .composite([{ input: Buffer.from(svg(entry)) }])
+    .png()
+    .toFile(out);
+}
+
+const files = (await readdir(PROJECTS_DIR, { withFileTypes: true }))
+  .filter((entry) => entry.isFile() && /\.mdx?$/.test(entry.name));
+const projects = [];
+const projectNames = new Set();
+for (const { name } of files) {
+  const data = frontmatter(await readFile(join(PROJECTS_DIR, name), 'utf8'));
+  const id = basename(name).replace(/\.mdx?$/, '');
+  projectNames.add(id);
+  if (!data?.title || data.draft === true) continue;
+  projects.push({ id, title: data.title, subtitle: data.summary ?? '' });
+}
+
+const published = new Set(projects.map(({ id }) => id));
+const staticCards = ['404', 'about', 'home', 'notes', 'projects', 'resume', 'uses'];
+const activeCards = new Set([...staticCards, ...published]);
 await mkdir(OUT_DIR, { recursive: true });
 
-// Static pages.
-for (const p of PAGES) {
-  await sharp(Buffer.from(svg(p.title, p.subtitle))).png().toFile(`${OUT_DIR}/${p.name}.png`);
-  console.log('og:', p.name);
+// Only delete files the generator can identify as its own: cards for a known
+// project that is still in the source tree and the retired Pets card.
+for (const id of [...projectNames, 'pets']) {
+  if (activeCards.has(id)) continue;
+  try {
+    await unlink(join(OUT_DIR, id + '.png'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
 }
 
-// Project case studies (title + summary from frontmatter).
-const files = (await readdir(PROJECTS_DIR)).filter((f) => f.endsWith('.md') || f.endsWith('.mdx'));
-for (const f of files) {
-  const md = await readFile(`${PROJECTS_DIR}/${f}`, 'utf8');
-  const { title, summary } = frontmatter(md);
-  if (!title) continue;
-  const slug = f.replace(/\.(md|mdx)$/, '');
-  await sharp(Buffer.from(svg(title, summary ?? ''))).png().toFile(`${OUT_DIR}/${slug}.png`);
-  console.log('og:', slug);
+for (const id of staticCards) {
+  await copyFile(join(SOURCE_DIR, id + '.png'), join(OUT_DIR, id + '.png'));
 }
+for (const project of projects) {
+  const { id } = project;
+  const dest = join(OUT_DIR, id + '.png');
+  if (Object.hasOwn(shareCards, id)) {
+    await copyFile(join(SOURCE_DIR, id + '.png'), dest);
+  } else {
+    await card(project, dest);
+  }
+}
+console.log(`Published ${activeCards.size} share cards`);

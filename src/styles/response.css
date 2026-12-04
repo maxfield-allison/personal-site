@@ -269,7 +269,9 @@ nav[aria-label='Primary'] a {
 }
 
 [data-reading-content] :is(h2[id], h3[id], [data-reading-heading]) {
-  scroll-margin-top: var(--reading-heading-offset, 100px);
+  /* html's scroll-padding-top already clears the sticky header, and the offset
+     includes it too, so take it out once here. */
+  scroll-margin-top: max(0px, calc(var(--reading-heading-offset, 100px) - var(--header-h) - 1rem));
 }
 
 body {

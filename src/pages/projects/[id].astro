@@ -1,12 +1,19 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { fetchStars } from '../../lib/github';
-import Dinkus from '../../components/Dinkus.astro';
+import { ogCard } from '../../lib/og';
 import ReadTracker from '../../components/ReadTracker.astro';
-import Figure from '../../components/Figure.astro';
+import Glance from '../../components/Glance.astro';
+import PlateFoldFilm from '../../components/films/PlateFoldFilm.astro';
+import VacancydFilm from '../../components/films/VacancydFilm.astro';
+import DnsweaverFilm from '../../components/films/DnsweaverFilm.astro';
+import Icon from '../../components/Icon.astro';
+import { SIGNAL_LABEL } from '../../data/signals';
 import ProseStyles from '../../components/ProseStyles.astro';
-import RecordFlow from '../../components/RecordFlow.astro';
+
+// Short product films, shared with probablyfine.dev/software: what the product
+// does, in eighteen seconds of HTML and CSS.
+const films: Record<string, typeof PlateFoldFilm> = { platefold: PlateFoldFilm, vacancyd: VacancydFilm, dnsweaver: DnsweaverFilm };
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -17,16 +24,25 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, role, kind, stack, links, order, license } = project.data;
-const { Content } = await render(project);
+const { title, summary, kind, stack, links, license, signal, glance } = project.data;
+// A study may say more than its card: its own opening line, status detail,
+// kicker and account of who did what.
+const lead = project.data.lead ?? summary;
+const description = project.data.description ?? summary;
+const eyebrow = project.data.eyebrow ?? kind;
+const role = project.data.studyRole ?? project.data.role;
+const state = project.data.studyState ?? project.data.state;
+const { Content, headings } = await render(project);
+// No film for this project renders nothing.
+const Film = films[project.id];
+// The sections listed beside the text on a wide screen.
+const sections = headings.filter((h) => h.depth === 2);
 
 const site = Astro.site ?? 'https://maxfieldallison.com';
 const pageUrl = new URL(`/projects/${project.id}`, site).href;
-const repoLink = links.find((l) => /github\.com/i.test(l.url));
-
-// Live social proof: the star count is fetched at build time and baked in.
-// Shared with the home page's stat table so both quote the same fetch policy.
-const stars = await fetchStars(repoLink?.url);
+// Only the project's own repository counts: a link to a pull request in
+// someone else's repository must not borrow that repository's star count.
+const repoLink = links.find((l) => l.label === 'GitHub' && /github\.com/i.test(l.url));
 
 // Breadcrumb trail for richer search results.
 const breadcrumbLd = {
@@ -47,93 +63,82 @@ const softwareLd = repoLink
       name: title,
       description: summary,
       codeRepository: repoLink.url,
-      programmingLanguage: stack.includes('Go') ? 'Go' : stack[0],
       author: { '@type': 'Person', name: 'Maxfield Allison', url: site },
       license,
     }
   : null;
 ---
 
-<Layout title={`${title} · Maxfield Allison`} description={summary} ogImage={`/og/${project.id}.png?v=2`} ogType="article">
+<Layout title={`${title} · Maxfield Allison`} description={description} ogImage={ogCard(project.id)} ogType="article">
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
   {softwareLd && <script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />}
-  <article class="max-w-[var(--container-shell)] mx-auto px-6 pt-12 sm:pt-16 pb-8">
-    <a href="/projects" class="font-mono text-sm text-[var(--color-ink-dim)] no-underline hover:no-underline hover:text-[var(--color-ink)]">
-      ← Work
-    </a>
-
-    {/* The rail carries the folio in the secondary text color so the page
-        number remains readable in both palettes. Metadata is a ruled table in
-        the text column: label left, value right, hairline between rows. */}
-    <div class="grid gap-6 md:gap-10 md:grid-cols-[var(--rail)_minmax(0,1fr)] mt-8">
-      <aside>
-        <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-ink-dim)]">
-          case study
-        </div>
-        <div class="font-serif text-[2.75rem] font-semibold leading-none mt-2 text-[var(--color-ink-dim)]">
-          No. {order}
-        </div>
-      </aside>
-
-      <div class="min-w-0">
-        <header>
-          <p class="font-mono text-xs uppercase tracking-[0.1em] text-[var(--color-ink-dim)] m-0">
-            <span class="text-[var(--color-accent)]">case study no. {order}</span>{kind && <> · {kind}</>}{role && <> · {role}</>}
-          </p>
-          <h1 class="mt-4 mb-0 font-serif text-[2.75rem] sm:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.01em]">
-            {title}
-          </h1>
-          <p class="mt-5 mb-0 font-serif text-lg sm:text-xl leading-[1.6] text-[var(--color-ink-dim)] max-w-[58ch]">
-            {summary}
-          </p>
-        </header>
-
-        {/* Specification table. The ledger head opens it, hairlines divide the
-            rows, and the labels stay mono while the values take the reading
-            voice — the document's way of stating facts about itself. */}
-        <div class="mt-9">
-          <div class="rule-double"></div>
-          <dl class="grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[10rem_minmax(0,1fr)] m-0">
-            {role && (
-              <>
-                <dt class="py-3.5 font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">role</dt>
-                <dd class="py-3.5 m-0 text-sm border-b border-[var(--color-line)]">{role}</dd>
-              </>
-            )}
-            <dt class="py-3.5 font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">stack</dt>
-            <dd class="py-3.5 m-0 font-mono text-xs text-[var(--color-ink)] border-b border-[var(--color-line)] flex flex-wrap gap-x-3 gap-y-1">
-              {stack.map((tag) => <span>{tag}</span>)}
-            </dd>
-            {links.length > 0 && (
-              <>
-                <dt class="py-3.5 font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">source</dt>
-                <dd class="py-3.5 m-0 font-mono text-[13px] border-b border-[var(--color-line)] flex flex-wrap gap-x-5 gap-y-1 items-baseline">
-                  {links.map((l) => (
-                    <a href={l.url} rel="noopener" data-umami-event={`outbound-${project.id}-${l.label.toLowerCase()}`}>
-                      {l.url.replace(/^https?:\/\//, '')} →
-                    </a>
-                  ))}
-                  {stars !== null && <span class="text-[var(--color-ink-dim)]">★ {stars.toLocaleString()}</span>}
-                </dd>
-              </>
-            )}
-          </dl>
-        </div>
-
-        {project.id === 'dnsweaver' && (
-          <Figure n={1} caption="record flow: seven sources reconciled to eleven providers" class="mt-9">
-            <RecordFlow interactive />
-          </Figure>
-        )}
-
-        <div class="article-reader">
-          <div data-reading-content class="prose-content">
-            <Content />
+  <article class="wrap study">
+    <header class="study-head">
+      <div class="study-top">
+        <a href="/projects" class="button button-small button-quiet" data-track="case-study-index">All work</a>
+        <span class="unit-status"><span class={`light light-${signal}`} aria-hidden="true"></span><span>{SIGNAL_LABEL[signal]}</span>{state && <span class="unit-state">{state}</span>}</span>
+      </div>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 class="page-title">{title}</h1>
+      <p class="page-lead">{lead}</p>
+      {role && (
+        <dl class="case-role">
+          <div>
+            <dt>Who did what</dt>
+            <dd>{role}</dd>
           </div>
+        </dl>
+      )}
+    </header>
+
+    {glance && <Glance glance={glance} class="study-figure" />}
+
+    {Film && (
+      <section class="study-film" aria-label="How it works">
+        <Film />
+      </section>
+    )}
+
+    <div class="study-body">
+      <aside class="study-rail" aria-label="About this case study">
+        <dl class="study-facts">
+          <div>
+            <dt>Built with</dt>
+            <dd class="badge-row">{stack.map((tag) => <span class="badge">{tag}</span>)}</dd>
+          </div>
+          {links.length > 0 && (
+            <div>
+              <dt>Find it</dt>
+              <dd class="badge-row">
+                {links.map((l) => (
+                  <a class:list={[l.secondary ? 'chip-link' : 'button button-small button-quiet']} href={l.url} rel="noopener" data-umami-event={`outbound-${project.id}-${l.secondary ? l.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') : l.label.toLowerCase()}`}>
+                    {!l.secondary && /github\.com/i.test(l.url) && <Icon name="github" size={14} />}{l.label}{!l.secondary && <> <span class="button-host">{new URL(l.url).hostname}</span></>}
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+        {sections.length > 1 && (
+          <nav class="study-contents" aria-label="In this case study">
+            <p class="study-rail-label">In this case study</p>
+            <ol>
+              {sections.map((h) => <li><a class="contents-link" href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </nav>
+        )}
+      </aside>
+      <div class="article-reader">
+        <div data-reading-content class="prose-content">
+          <Content />
         </div>
-        <Dinkus />
       </div>
     </div>
+
+    <footer class="study-foot">
+      <a href="/projects" class="button button-quiet" data-track="case-study-index">All work</a>
+      <a href="/#contact" class="button button-quiet" data-track="case-study-contact">Get in touch</a>
+    </footer>
   </article>
 
   <ReadTracker event="case-study-read" id={project.id} />

@@ -1,90 +1,93 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import PageHead from '../components/PageHead.astro';
+import { ogCard } from '../lib/og';
 
 // What I actually use. Kept generic and honest; no internal hostnames, IPs, or
 // client detail. This is the /uses convention (uses.tech).
 const groups = [
   {
-    heading: 'Platform and infrastructure',
+    heading: "Compute and deployment",
     items: [
-      { name: 'GitLab', icon: 'gitlab', note: 'Where I keep the repositories, run CI, and record work in issues. It has its own VM. Linux runners handle x86-64 and ARM64 jobs; macOS and Windows runners power up when needed.' },
-      { name: 'Proxmox VE', icon: 'proxmox', note: 'The five-node cluster that runs the VMs and containers underneath the lab.' },
-      { name: 'Ceph', icon: 'ceph', note: 'Shared storage for the Proxmox cluster and the workloads running on it.' },
-      { name: 'Kubernetes on Talos Linux', icon: 'kubernetes', note: 'Runs the applications. I manage the nodes through an API rather than logging in over SSH.' },
-      { name: 'ArgoCD', icon: 'argo', note: 'Applies the Kubernetes configuration from git. I can revert a configuration change there too, then check that the application recovered.' },
-      { name: 'OpenTofu', icon: 'opentofu', note: 'Defines and provisions the Proxmox VMs and LXC containers.' },
-      { name: 'Ansible', icon: 'ansible', note: 'Configures the hosts and services below Kubernetes, so their setup is recorded alongside the rest of the infrastructure.' },
-      { name: 'Docker', icon: 'docker', note: 'For building container images and testing services locally.' },
+      { name: "Proxmox", icon: 'proxmox', note: "The virtualization foundation of the lab. I use it to run the environment beneath Kubernetes and services that need a place outside the application cluster." },
+      { name: "Talos Kubernetes", icon: 'kubernetes', basis: "Operations with agent assistance", note: "The lab's application cluster runs on Talos. I operate and troubleshoot it with assistance, and judge configuration changes by their behavior on the cluster." },
+      { name: "Ceph", icon: 'ceph', note: "Shared storage beneath the environment. Its placement matters when thinking about recovery: services outside Kubernetes can still depend on the same underlying storage." },
+      { name: "Linux", icon: 'linux', basis: "Hands-on operation", note: "A longstanding part of my personal operation and troubleshooting work. It hosts lab services and x86-64 build jobs, among other uses." },
+      { name: "Windows", basis: "Hands-on testing", note: "My workstation is one of the places I test product behavior. A Windows runner stays on for build work; those are different roles for the platform." },
+      { name: "OpenTofu", icon: 'opentofu', basis: "Agent-directed configuration", note: "Provisions virtual machines and LXC containers. Agents implement infrastructure definitions under my direction, with the intended resources and boundaries decided before applying them." },
+      { name: "Ansible", icon: 'ansible', basis: "Agent-directed configuration", note: "Configures hosts and services after provisioning. I direct much of that configuration work and check the resulting service on the target, beyond the task output." },
+      { name: "Argo CD", icon: 'argo', note: "Applies Kubernetes configuration from git. It gives configuration a repeatable route into the cluster; a successful sync still needs the appropriate service check." },
     ],
   },
   {
-    heading: 'Networking and edge',
+    heading: "Network and edge",
     items: [
-      { name: 'OPNsense', icon: 'opnsense', note: 'A firewall pair with CARP failover handles routing for the lab. Needing a couple of settings that were missing from its interface led to two upstream contributions, six years apart.' },
-      { name: 'Cilium', icon: 'cilium', note: 'Handles Kubernetes networking and advertises service addresses over BGP so the rest of the network can reach them.' },
-      { name: 'Traefik', icon: 'traefik', note: 'Routes web requests into the cluster and handles TLS at the ingress.' },
-      { name: 'Technitium DNS', note: 'The internal DNS resolvers. dnsweaver updates the service records as workloads change.' },
-      { name: 'Cloudflare', icon: 'cloudflare', note: 'Public DNS and the edge in front of these sites.' },
+      { name: "OPNsense", icon: 'opnsense', basis: "Hands-on operation and upstream patch", note: "A firewall platform I've used and contributed to. My FRR maximum-paths change was manually implemented and tested on a secondary firewall before upstream review." },
+      { name: "FRR", note: "Provides the routing capability behind my OPNsense multipath contribution. I exposed existing EBGP and IBGP maximum-paths controls rather than implementing that routing protocol." },
+      { name: "Cilium", icon: 'cilium', note: "Provides Kubernetes networking and BGP service advertisement. It's one of the boundaries I account for when a service exists but traffic isn't reaching it." },
+      { name: "Traefik", icon: 'traefik', note: "Handles ingress for the application environment. Service labels also form one of the discovery routes supported by dnsweaver, connecting configuration with DNS reconciliation." },
+      { name: "Technitium and Cloudflare", note: "Internal and public DNS respectively. Keeping the two aligned with changing services was the original practical reason I designed dnsweaver." },
     ],
   },
   {
-    heading: 'Data and observability',
+    heading: "Data and observation",
     items: [
-      { name: 'PostgreSQL (Patroni)', icon: 'postgresql', note: 'Postgres with automated failover, on dedicated VMs. Keeping it outside Kubernetes means the database does not need that cluster running to start.' },
-      { name: 'MariaDB and Valkey', icon: 'mariadb', note: 'For applications that need MySQL-compatible storage or a Redis-compatible service.' },
-      { name: 'Prometheus and Grafana', icon: 'grafana', note: 'The metrics and dashboards I use to see what the lab is doing. Alertmanager sends the alerts.' },
-      { name: 'Infisical', note: 'Stores the credentials that services need at runtime, with External Secrets supplying them to Kubernetes.' },
+      { name: "PostgreSQL with Patroni", icon: 'postgresql', note: "Part of the dedicated data layer outside Kubernetes. Placement keeps it separate from application-cluster availability while retaining shared infrastructure dependencies underneath." },
+      { name: "MariaDB", icon: 'mariadb', note: "Another database in the lab's data layer. I operate the surrounding services with assistance; listing it here isn't a claim that every recovery path is qualified." },
+      { name: "Valkey", note: "A data service in the environment. I treat its operation as part of the services that depend on it, rather than infer usefulness from a running process alone." },
+      { name: "Prometheus, Grafana and Alertmanager", icon: 'grafana', note: "Collect, display and alert on operational signals. They help locate a problem, while the affected workload supplies the evidence of whether it's actually resolved." },
     ],
   },
   {
-    heading: 'Languages and tooling',
+    heading: "Automation and tools",
     items: [
-      { name: 'Bash', icon: 'bash', note: 'The glue and the scripts that run the lab, and my preference anywhere it will run. PowerShell when I have no choice, with the reference docs open.' },
-      { name: 'GitHub Actions', note: 'Runs CI on the public repositories, including tests and CodeQL checks.' },
-      { name: 'Renovate', icon: 'renovate', note: 'Opens updates for dependencies and container images so I can review them instead of checking versions by hand.' },
-      { name: 'Linux', icon: 'linux', note: 'Debian on the development VM and Talos on the Kubernetes nodes.' },
+      { name: "Bash", icon: 'bash', note: "My preferred scripting glue. When collecting and joining evidence can be done deterministically, I'd rather make that repeatable than repeatedly ask a model to reconstruct it." },
+      { name: "PowerShell", note: "Available when the Windows task calls for it, with documentation at hand. That is a practical working approach, rather than a claim to know every command from memory." },
+      { name: "Git and GitLab", icon: 'gitlab', note: "Versioned configuration, source and development work. I also use upstream changes and pull requests as concrete material when colleagues want to understand the contribution process." },
+      { name: "Infisical and External Secrets", note: "Runtime credential delivery in the lab. Secret handling is part of the system's design and operation, rather than something to improvise in a copied command." },
     ],
   },
   {
-    heading: 'How I work',
+    heading: "Working practices",
     items: [
-      { name: 'AI-assisted engineering', note: 'I work through the design with agents and have them implement it. For scheduled jobs, I start by asking for reports and check the results before deciding whether to allow specific changes.' },
-      { name: 'GitOps', note: 'I keep changes small enough to review and use git to record what the infrastructure should look like.' },
-      { name: 'Runbooks and ADRs', note: "Runbooks give me somewhere to start when a problem comes back. Architecture decision records explain why I chose something, which is easy to forget after a few months." },
+      { name: "Agent-directed implementation", note: "Agents implement much of my independent software and infrastructure configuration. I define requirements, make architecture decisions, direct reviews and remain responsible for release approval." },
+      { name: "Independent checks", note: "A tool's output is evidence about the task it performed. I also check the actual behavior I need, especially before treating an install or release as usable." },
+      { name: "Practical teaching", note: "I work from the question someone has: model choice, context, a source passage or an upstream change. The aim is understanding they can use to decide for themselves." },
     ],
   },
 ];
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <Layout
-  title="Uses · Maxfield Allison"
-  description="What I use in the lab, and what each tool does for me."
-  ogImage="/og/uses.png?v=2"
+  title="What I use, and what I use it for. · Maxfield Allison"
+  description="The tools Maxfield Allison uses for infrastructure, networking, data and automation, with their actual roles and a clear account of agent-directed implementation."
+  ogImage={ogCard('uses')}
 >
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
-    <h1 class="font-serif text-[2.25rem] sm:text-[2.75rem] font-semibold leading-tight tracking-[-0.01em] mb-3">Uses</h1>
-    <p class="text-[var(--color-ink-dim)] leading-relaxed">
-      This is what I use in the lab and what each tool does for me. The <a href="https://probablyfine.dev/labs?utm_source=maxfieldallison&utm_medium=site" rel="noopener" data-umami-event="outbound-labs">lab page</a> has the hardware and a closer look at how it fits together.
+  <PageHead label="Uses" title="What I use, and what I use it for.">
+    <p class="page-lead">
+      This is what I use in the lab and what I do with it. Some tools I've operated and troubleshot for years. Where agents implement configuration under my direction, I check what actually happens on the system.
     </p>
-  </section>
+    <nav class="uses-index" aria-label="Sections on this page">
+      {groups.map((group) => <a class="chip-link" href={`#${slug(group.heading)}`}>{group.heading}</a>)}
+    </nav>
+  </PageHead>
 
   {
     groups.map((group) => (
-      <section class="max-w-[var(--container-shell)] mx-auto px-6 py-6 border-t border-[var(--color-line)]">
-        <h2 class="font-mono text-sm text-[var(--color-ink-dim)] uppercase tracking-wider mb-5">
-          {group.heading}
-        </h2>
-        <ul class="space-y-4">
+      <section class="wrap doc-section uses-section" id={slug(group.heading)} data-reveal="wipe">
+        <div class="uses-side">
+          <h2 class="uses-heading">{group.heading}</h2>
+        </div>
+        <ul class="uses-ledger" data-response-group>
           {group.items.map((item) => (
-            <li class="flex gap-3">
-              <span class="mt-0.5 text-[var(--color-ink-dim)] shrink-0">
-                {item.icon ? <Icon name={item.icon} size={16} /> : <span class="text-[var(--color-accent)]">·</span>}
+            <li class="use-row" data-response data-reveal-item>
+              <span class="use-badge" aria-hidden="true">
+                {item.icon ? <Icon name={item.icon} size={20} /> : <span class="use-monogram">{item.name.slice(0, 1)}</span>}
               </span>
-              <div>
-                <span class="text-[var(--color-ink)]">{item.name}</span>
-                <p class="text-[var(--color-ink-dim)] text-sm leading-relaxed">{item.note}</p>
-              </div>
+              <h3 class="use-name">{item.name}{item.basis && <span class="use-basis">{item.basis}</span>}</h3>
+              <p class="use-note">{item.note}</p>
             </li>
           ))}
         </ul>

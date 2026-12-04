@@ -1,65 +1,98 @@
 ---
 title: dnsweaver
-summary: I wanted new services to get DNS records automatically and old records to go away. dnsweaver started in my lab, and then people I'd never met started using it.
-kind: open source
-role: Product design and releases; AI agents write the code
+summary: Keeps DNS records aligned with services and infrastructure through separate source and provider integrations, using DNS ownership records to keep track of what it may change.
+lead: My containers changed more often than I wanted to update Technitium and Cloudflare by hand. I designed dnsweaver to give service discovery and DNS providers their own adapters. It tracks record ownership in DNS itself.
+description: Why Maxfield Allison designed dnsweaver around separate sources and DNS providers, how ownership works and what outside use and security maintenance changed.
+eyebrow: DNS reconciliation · Open source
+kind: DNS reconciliation
+role: I designed and maintain the product, direct agent implementation and approve releases. Outside contributors have extended it for their own environments.
+studyRole: I defined the product and architecture, directed agents implementing code, reviews and tests, and approve releases. I use and maintain it. Outside contributors have added capabilities for their environments; their contributions are part of the project's development.
 stack:
-  - Go
-  - Docker
-  - Kubernetes
-  - Proxmox
-  - Incus
-  - Cloudflare DNS et al
-  - CI/CD
+- Source adapters
+- Reconciliation engine
+- Provider adapters
+- DNS TXT ownership records
 links:
-  - label: GitHub
-    url: https://github.com/maxfield-allison/dnsweaver
+- label: GitHub
+  url: https://github.com/maxfield-allison/dnsweaver
+- label: Read the documentation
+  url: https://github.com/maxfield-allison/dnsweaver/blob/v3.5.1/README.md
+  secondary: true
+- label: See v3.5.1
+  url: https://github.com/maxfield-allison/dnsweaver/releases/tag/v3.5.1
+  secondary: true
+- label: Read security advisories
+  url: https://github.com/maxfield-allison/dnsweaver/security/advisories
+  secondary: true
+- label: Related writing
+  url: https://probablyfine.dev/blog/why-i-built-dnsweaver
+  secondary: true
+signal: live
+state: Maintained · v3.5.1
+studyState: Maintained · Release reference v3.5.1
+glance:
+  kind: fan
+  caption: Service sources feed one reconciliation engine, which manages records through provider adapters and tracks ownership with DNS TXT records.
+  tracks:
+  - steps:
+    - title: 7 sources
+      lines:
+      - Traefik
+      - Caddy
+      - nginx-proxy
+      - Native labels
+      - Kubernetes
+      - Proxmox VE
+      - Incus
+    - title: dnsweaver
+      lines:
+      - Reconciles records to match
+      - Changes owned records by default
+      key: true
+    - title: 12 providers at v3.5.1
+      lines:
+      - Technitium
+      - Pi-hole
+      - AdGuard
+      - Cloudflare
+      - and 8 more
+  facts:
+  - value: '7'
+    label: sources read
+  - value: '12'
+    label: DNS providers written
 featured: true
 order: 1
 date: 2026-01-15
 draft: false
 ---
 
-## I Wanted Certificates
+## Problem
 
-What I actually wanted was internal TLS. Real certificates on internal services, issued automatically, with mutual TLS between them as the eventual goal. Before I could get very far with that, I needed to sort out DNS.
+I was keeping internal Technitium DNS and external Cloudflare DNS aligned with services in my lab. Containers changed names, addresses and lifetimes, and each change could leave another record to fix. I wanted the service configuration to supply the information instead of maintaining a second account of it by hand.
 
-I wanted to reach services by name without worrying about where I'd moved them. That meant every internal service needed a correct DNS record, and it needed to stay correct without me remembering to update it.
+The important distinction was between finding the desired records and writing them. A service source knows something about a workload. A DNS provider knows how to manage records in a particular system. I didn't want adding one to require rebuilding the other.
 
-At the time I was still on Docker Swarm and hadn't committed to Kubernetes yet. I'd also started using AI to help set things up, so there were more services to keep track of. Creating a record was annoying enough, but remembering to remove it when I tore something down was worse.
+## A boundary that could grow
 
-Then I opened my zones and looked properly. Pi-hole in front of unbound in front of Cloudflare, records for machines that no longer existed, records pointing at addresses I'd reassigned months earlier. Years of accumulated cruft and no quick way to tell what was real.
+dnsweaver puts those two integration points around one reconciliation engine. It can read hostnames from reverse-proxy labels, native labels and infrastructure sources. Technitium and Cloudflare were the original need; providers such as Pi-hole and AdGuard Home make different environments possible. Internal and external answers can derive from the same labels.
 
-## What It Does
+At v3.5.1, the release documents seven sources and twelve providers. That is a versioned description of coverage. It doesn't mean every combination has the same behavior or removes the need to read the configuration for your environment.
 
-It reads hostnames from seven sources and reconciles records to match. Traefik, Caddy and nginx-proxy labels. Its own native labels. Kubernetes, Proxmox VE, Incus. A container starts or a VM boots and the record appears. They go away and so does the record.
+Ownership lives in DNS TXT records. This lets the service keep track of the records it owns without requiring a separate persistent state database for that purpose. By default it changes owned records; configuration can change that behavior. That boundary matters when a DNS zone contains records maintained by other people or tools.
 
-Eleven providers on the other side, from Technitium and Pi-hole and AdGuard out to Cloudflare. Internal and external records come from the same labels, which is the split-horizon case most tools make you configure twice.
+## Other environments changed the priorities
 
-By default it only touches records it owns, so it leaves the ones I made by hand alone. That behavior is configurable too.
+I initially focused on containers because they changed more often than my Proxmox machines. Proxmox was a different priority for people using the tool elsewhere. An outside contributor added hostname overrides through tags and improved network-interface address selection.
 
-## Someone Sent a Patch
+The maintainer of incus-compose also asked about reading the labels that tool writes. We collaborated on support, and I directed agents to build a test environment. These were useful tests of the separation between a source and a provider: the original problem was mine, but the architecture needed to accommodate someone else's.
 
-Someone went looking for a way to keep Technitium records in step with Traefik, which is the exact pair dnsweaver was born from, and found mine instead of writing their own. Through a search result, as far as either of us could work out afterwards. They hadn't only installed it. They'd found a bug and sent a fix before we ever spoke. Their machines are wired differently than mine, and dnsweaver was confidently picking the wrong network interface because of it. Classic "it works on my machine!"
+## Maintenance includes the awkward parts
 
-I cut a release with the fix in it that morning.
+An outside security report in October identified credentials appearing in errors. I directed a wider provider audit, which found a second instance, and agents implemented fixes and tests. I approved the releases and advisories.
 
-Since then I've gone through the stargazers occasionally and found people from companies whose names I recognize immediately. I have no idea what any of them are doing with it but it's a good feeling and I'm still not used to it.
+Preventing another exposure was only part of the response. The guidance also covers older logs and configurations. A corrected version doesn't erase a secret that may already have been written somewhere else. The public advisories are the place to check the affected scope and recovery instructions.
 
-## Who Writes the Code
+## Outcome
 
-AI agents write the code. I decide what the tool needs to do and how it should fit together, and I own the releases.
-
-Much of my work has been in conversation with those agents, comparing approaches and asking them to challenge the design. They also run code and security reviews. I need to understand the choices well enough to decide whether the result is something I want people using, and automated tests help check whether it does what we intended.
-
-It worked in my lab months before I made it public. I could have stopped there, but I wanted to give it away. That meant thinking about setups I don't have and failures I hadn't encountered myself. The first outside contribution found one of those anyway.
-
-## Making Room for Other Setups
-
-The predecessor was a Technitium management tool modeled after Cloudflare Companion. It was tied to my setup. For dnsweaver I wanted sources and providers to be separate, so adding support for another platform wouldn't mean reworking the whole tool. That's how the provider list grew from two to eleven without much change to the core.
-
-The webhook provider takes that a little further. It lets someone connect a DNS system that dnsweaver doesn't have a provider for yet, which saves them waiting for me to add one.
-
-## More About dnsweaver
-
-- [Why I built dnsweaver](https://probablyfine.dev/blog/why-i-built-dnsweaver) goes further into the design, including the Proxmox integration and split-horizon DNS.
+dnsweaver became a maintained tool used beyond my own lab, with individual contributions extending its integrations. I still own product and release decisions, and agents still implement much of the work. The useful result is a repeatable way to reconcile DNS, with explicit ownership and public documentation of its limits.

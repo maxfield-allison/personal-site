@@ -1,0 +1,17 @@
+---
+// The opening of a reading page: a section label, a large title and an
+// optional lead. One component so every page's title sits at the same size.
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+const { label, title, lead } = Astro.props;
+---
+
+<header class="wrap page-head">
+  <p class="eyebrow">{label}</p>
+  <h1 class="page-title">{title}</h1>
+  {lead && <p class="page-lead">{lead}</p>}
+  <slot />
+</header>

@@ -1,52 +1,92 @@
 ---
-title: Kubernetes Homelab
-summary: What started as a way to watch movies now runs Kubernetes on Proxmox and Ceph. I keep finding things I want to try on it.
-kind: infrastructure
-role: Design and operation, with AI-assisted implementation
+title: Homelab
+summary: 6 Proxmox nodes support a 10-node Kubernetes cluster. I use the lab to run services and find problems worth working on.
+lead: When Kubernetes is down, I still need GitLab and the databases. I keep them outside the application cluster, even though they share the compute and storage underneath.
+description: How Maxfield Allison operates his home lab, divides configuration responsibilities and thinks about migration, GPU sharing and recovery boundaries.
+eyebrow: Infrastructure architecture and operations
+kind: Infrastructure operations
+role: I operate and troubleshoot the lab with assistance. Agents implement much of the configuration under my direction; I check behavior on the targets.
+studyRole: I operate and troubleshoot Linux, networking and virtualization, with agent assistance. Agents implement much of the infrastructure definition and service configuration under my direction. I choose the design, maintain it and check outcomes on the actual systems.
 stack:
-  - GitLab
-  - Kubernetes
-  - Talos Linux
-  - ArgoCD
-  - GitOps
-  - Proxmox
-  - Ceph
-  - OpenTofu
-  - Ansible
-  - GPU time-slicing
+- Proxmox
+- Talos Kubernetes
+- Ceph
+- OpenTofu
+- Ansible
+- Argo CD
+- Cilium
+- Traefik
+links: []
+signal: live
+state: Operating · Inventory checked December 3, 2026
+glance:
+  kind: layers
+  caption: On December 3, 2026, 6 Proxmox nodes provided shared compute and Ceph storage for a 10-node Kubernetes cluster and separate development and data services.
+  tracks:
+  - name: The cluster
+    steps:
+    - title: Physical hosts
+      lines:
+      - 6 Proxmox nodes
+    - title: Shared foundation
+      lines:
+      - Compute
+      - Ceph storage
+      key: true
+    - title: Application cluster
+      lines:
+      - 10 Talos nodes
+      - 3 control-plane
+  - name: Kept outside Kubernetes
+    steps:
+    - title: Outside Kubernetes
+      lines:
+      - GitLab
+      - Dedicated databases
+    - title: Configuration
+      lines:
+      - OpenTofu
+      - Ansible
+      - Argo CD
+  facts:
+  - value: '10'
+    label: Kubernetes nodes
+  - value: '6'
+    label: Proxmox nodes
+  - value: About 50
+    label: services moved from Swarm
 featured: true
 order: 4
 date: 2026-03-01
 draft: false
 ---
 
-I like finding out how things work by running them myself. The lab gives me somewhere to do that, whether it's a new AI service or a self-hosted replacement for something I've been paying for. A fair amount of it looks like what a platform team might run, except there's one person responsible for it and it's in my house.
+## Problem
 
-That does put some limits on what I want to take on. I use AI agents to help with implementation, and automation takes care of a lot of routine work, but I still need to understand what I'm running. I also want the configuration in git so I can work out how to rebuild something without relying on my memory. The data needs its own backups.
+A lab gives me somewhere to use systems long enough to find their awkward parts. As services accumulated, the work expanded beyond getting an application running: I needed to understand networking, storage, configuration and recovery together. The lab is still a hobby, but the operational questions are real within it.
 
-The workload cluster has nine Talos Linux nodes, three of them control plane. ArgoCD applies the application configuration from git. Underneath sits a five-node Proxmox cluster with Ceph; OpenTofu provisions the VMs and Ansible configures them. GitLab runs on a dedicated VM. That's where the repositories and container images live, where CI jobs run, and where I record the work. Linux runners cover x86-64 and ARM64, with macOS and Windows runners powered down until they're needed. I keep GitLab and the databases outside Kubernetes so I don't need a working Kubernetes cluster to reach the tools and data I'd use to recover it. They still share the infrastructure underneath.
+## Give each layer a job
 
-## Some Choices Behind It
+On December 3, 2026, the lab had 6 Proxmox nodes and 10 Talos Kubernetes nodes, including 3 control-plane nodes. They share Ceph storage. The Proxmox hosts had 72 physical cores, 144 threads and 672 GB of installed memory.
 
-GPU sharing uses time-slicing so several workloads can use a card. NVIDIA's MPS was another option I considered, but its exclusive mode got in the way of the video encoding the media services needed. That ruled it out for this setup.
+OpenTofu provisions virtual machines and LXC containers. Ansible configures hosts and services. Argo CD applies Kubernetes configuration from git. Keeping those jobs distinct helps me decide where a change belongs and where to look when the intended configuration and the running system disagree.
 
-I like working through git because I can see what changed and go back to an earlier configuration. ArgoCD picks up the changes, and I check what happened after it applies them. CI also checks for secrets and vulnerable images before changes get that far.
+Cilium provides Kubernetes networking and BGP service advertisement, with Traefik for ingress. Technitium handles internal DNS and Cloudflare public DNS. Prometheus, Grafana and Alertmanager help me observe behavior; they don't remove the need to inspect the affected service.
 
-Talos removes a lot of the host maintenance. There's no SSH or package manager on the nodes; I manage them through the API and their configuration. Prometheus and Alertmanager tell me when something needs attention. When a failure takes some figuring out, I keep the incident record and a runbook so I have somewhere to start next time.
+## Move a workload before retiring its old home
 
-## Moving from Swarm
+The Kubernetes migration ran beside a ten-node Swarm environment with five managers, five workers and around fifty services across eleven stacks. Those numbers describe that earlier migration, rather than the lab today.
 
-Ten nodes, five managers and five workers, somewhere near fifty services across eleven stacks, on the same Proxmox and Ceph.
+The migration moved one stack at a time before shifting traffic and retiring the old managers. Running both environments made it possible to separate preparing a destination from deciding that a service was ready to leave its old one. Configuration being accepted was one step; using the service was another.
 
-For the migration, I ran the new cluster alongside the old one and moved services over a stack at a time. Traffic moved after each stack was ready, and the old managers stayed up until nothing pointed at them. That let me move without losing service. The GPU nodes were repurposed Swarm workers.
+The GPU setup involved a different tradeoff. Four physical cards span Ada Lovelace, Ampere, Turing and Pascal. They use DEFAULT-mode time-slicing. MPS was rejected because its exclusive behavior blocked NVENC/NVDEC functions I needed for media work. A sharing mechanism that breaks another actual use isn't useful just because it looks attractive in isolation.
 
-Swarm had served me well. I'd started building tooling around its limits, though, and Kubernetes gave me more of what I wanted to try next. I still have backups of the old cluster.
+## Recovery needs more than a git revert
 
-## Leaving It Until Tomorrow
+GitLab and dedicated databases sit outside Kubernetes, although they still share underlying compute and storage. That lets development and data tools start without requiring the application cluster to work. It doesn't make them independent of every failure underneath it.
 
-I want to be able to leave unfinished work in a state I understand and come back to it rested. The lab is fun, but I don't want every project to turn into a late night. Knowing what changed and what still needs doing helps me put it down.
+Likewise, configuration in git is valuable, but it doesn't replace a data backup. Reverting a configuration doesn't prove that an application has been restored. I want those claims to remain separate when I judge a recovery path.
 
-## A Closer Look
+## Outcome
 
-- [A tour of the rack](https://probablyfine.dev/blog/a-tour-of-the-rack): the hardware, up close.
-- [The lab, in full](https://probablyfine.dev/labs): the living inventory.
+The lab supports an operating Kubernetes environment alongside virtualization, dedicated data services and development tools. It gives me a place to test architectural choices through actual use. The inventory is dated, and recovery boundaries remain part of the account: a large collection of running services isn't proof that every restoration path has been exercised.

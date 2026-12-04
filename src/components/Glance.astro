@@ -1,0 +1,55 @@
+---
+// The at-a-glance figure for a case study: its point as a small diagram, so a
+// reader gets it from the Work page or the home exhibit without opening the
+// study. Data comes from the project's `glance` frontmatter. Every kind shares
+// this markup, the heading, the key light and the facts row; the stylesheet
+// draws each kind differently (a fan of sources, a gate, page shapes, a dated
+// rail, rack layers, two lanes), so no two studies show the same picture. Real text and
+// list markup throughout, so it reflows on a phone and reads in order with a
+// screen reader; the connectors are decoration and hidden from it.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  glance: NonNullable<CollectionEntry<'projects'>['data']['glance']>;
+  /** Heading for the figure, read by screen readers and shown above it. */
+  label?: string;
+  class?: string;
+}
+
+const { glance, label = 'At a glance', class: className } = Astro.props;
+---
+
+<figure class:list={['glance', `glance-${glance.kind}`, className]} data-reveal>
+  <figcaption class="glance-head">
+    <span class="glance-label">{label}</span>
+    <span class="glance-caption">{glance.caption}</span>
+  </figcaption>
+  <div class="glance-tracks">
+    {glance.tracks.map((track) => (
+      <div class="glance-track">
+        {track.name && <p class="glance-track-name">{track.name}</p>}
+        <ol class="glance-steps">
+          {track.steps.map((step) => (
+            <li class:list={['glance-step', { 'is-key': step.key }]}>
+              {step.when && <span class="glance-when">{step.when}</span>}
+              <span class="glance-title">{step.key && <span class="light light-live" aria-hidden="true"></span>}{step.title}</span>
+              {step.lines.length > 0 && (
+                <span class="glance-lines">{step.lines.map((line) => <span class="glance-line">{line}</span>)}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+  {glance.facts.length > 0 && (
+    <dl class="glance-facts">
+      {glance.facts.map((fact) => (
+        <div class="glance-fact">
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</figure>

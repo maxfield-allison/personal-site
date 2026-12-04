@@ -1,51 +1,81 @@
 ---
-title: The Case for a Test Environment
-summary: Every change went straight to production. I wanted somewhere to test first, and getting it approved took five months.
-kind: enterprise
-role: Business case, design and sizing; platform teams own provisioning
+title: Enterprise test environment
+summary: Won approval for a smaller, representative test environment for an enterprise platform, with matching routing and load balancing and a cost model for intermittent use.
+lead: We needed somewhere to test production routing and load balancing. I made the case for smaller regional environments that could reproduce that behavior and be run when needed. The proposal was approved.
+description: How Maxfield Allison developed and coordinated an approved Azure test-environment proposal, with representative routing, costed operating modes and clear delivery limits.
+eyebrow: Business case · Requirements · Architecture coordination
+kind: Business case and architecture
+role: I owned the business case, requirements, sizing and coordination across three organizations. Platform teams owned provisioning; approval was the endpoint of this study.
+studyRole: I owned the proposal, sizing, business case and coordination across three organizations. Platform teams owned resource provisioning. This account ends at approval and does not claim the environment was delivered or running.
 stack:
-  - Azure
-  - Global load balancing
-  - Cost modeling
-  - Change management
+- Microsoft Azure
+- Regional clusters
+- Load balancing
+- Routing
+- Controlled access
+links: []
+signal: done
+state: Approved design · Provisioning remained ahead
+glance:
+  kind: before-after
+  caption: Five months took the proposal from an identified production-testing gap to an approved two-cluster design; provisioning remained a later step.
+  tracks:
+  - name: Before
+    steps:
+    - title: A change
+      lines:
+      - Upgrades, routing, service accounts
+    - title: Production
+      lines:
+      - Thousands of devices
+  - name: Approved
+    steps:
+    - title: A change
+    - title: Test environment
+      lines:
+      - A smaller copy of two regional clusters
+      - Same load balancer and routing
+      key: true
+    - title: Production
+  facts:
+  - value: 5 months
+    label: first email to approval
+  - value: '3'
+    label: organizations involved
+  - value: '3'
+    label: ways the running cost was priced
 featured: true
-order: 2
+order: 6
 date: 2025-03-01
 draft: false
 ---
 
-At the time, the output-management platform I own ran in three regions for a large global organization. Thousands of devices depended on it. When it stopped, people couldn't print, and in major parts of that business printing wasn't optional.
+## Problem
 
-There was no test environment. Every change went straight to production. Upgrades, routing changes, service-account work, all of it.
+At the time of this project, the production platform operated across three regions without a mirrored non-production environment. Upgrades, routing changes and service-account work needed a safer place to be evaluated. I proposed a smaller environment that preserved the relevant behavior without expanding my authority over production.
 
-## How It Got That Way
+## Copy the behavior that matters
 
-The build started on-premises. A year in, the business decided to move to the cloud, and I came onto the account right as they were spinning up the cloud resources. About two years from signature to a working solution, with the first year's on-premises version essentially scrapped. They were also coming off a legacy print product and roughly thirty Windows print servers at the same time.
+The point wasn't to duplicate every production resource at full size. It was to preserve enough of the architecture to make a test meaningful. That meant matching load balancing and routing while using smaller resources and controlled access.
 
-Nobody chose to skip non-prod in the middle of that. It fell off. There's no record of the decision and as far as I can tell there wasn't one to record.
+I defined requirements and sizing and coordinated the proposal with the teams who would provision and secure it. My role as application owner gave me responsibility for describing the problem and carrying the design forward. It didn't make me the owner of every cloud or network layer involved.
 
-That period also involved tracking DNS failures into firewall configuration owned by other teams. I worked with the vendor and the customer's security group to get those faults corrected. We had enough to work through without making production the only place to try a change.
+The final approved scope mirrored two regional clusters. That is smaller than the three-region production environment of the time, and it should be described that way. The four-region figure in my current professional profile belongs to a later state of the platform.
 
-## Asking the Wrong Team
+## Make intermittent use a costed option
 
-Cloud operations run the environment day to day, so I went to them. Standing up something new isn't theirs. That belongs to the architecture and engineering side, which is a slimmer group working with the customer's decision makers and whichever cloud vendor holds the contract that year. They have their own intake process.
+A test environment doesn't necessarily need to run continuously. I compared continuous operation, roughly forty hours a month and a deallocated-idle mode. The continuous estimate was in the single-digit thousands per month; stopping between runs reduced it substantially.
 
-I lost two weeks finding that out. I'd gone to the people who could run it without first finding the people who could approve it.
+I also discussed professional services against an internal build. These choices made the business case concrete: what would run, who would build it and how much of the month the resources actually needed to stay allocated.
 
-## Asking for the Money
+The evidence doesn't establish an exact savings figure or financial return. It establishes that those modes were costed and used to support a decision. I wouldn't want a proposal estimate to become a realized saving through a stronger headline.
 
-I sent the proposal in October. Most of it was about keeping the environment useful without paying to duplicate all of production's capacity.
+## Carry it to a decision
 
-Clone production onto lower-resourced SKUs, so the environment matches and the bill doesn't. Keep the load balancer and routing configuration identical, because network routing will sneak up and bite you. Lock it down so nobody reaches it by accident, but leave a path for authorized access, because some of what I need to test is what a real user hits. Administrator access in the test environment, and no change at all to my access in production.
+The first proposal email went out in October. A cost estimate followed in December, with design, runbook and status material supplied in February. Approval came in March: five months from the first email, involving three organizations.
 
-Their cloud engineer came back with a costed estimate in December. I spent the winter walking it through infrastructure, operations and architecture, and in February sent the decision maker the technical design, the runbook draft and a status summary. I wanted them reading the documentation before I asked for money rather than after.
+That elapsed time is part of the work. The design needed to be understandable to people with different responsibilities, and the boundaries needed to remain intact while the proposal moved through them. A diagram alone wouldn't have resolved the budget and ownership questions.
 
-By the time the deck was presented that March, the company had decided on major changes that had paused my efforts. So I made the same argument, to a slightly different room.
+## Outcome
 
-Three slides did the work. The first listed the specific changes stuck waiting on the environment, so the ask wasn't theoretical. The second answered the question I knew was coming, which is why a platform this size doesn't already have one. Legacy gap, here's how it happened, nobody's fault, we're fixing it. The third covered the budgetary question, priced three ways: running constantly, running about forty hours a month, and idle with the VMs deallocated. Full tilt came to single-digit thousands a month. Shut down between test runs, about a third of that. I priced professional services against building it ourselves too, because in-house-and-slower is a real option.
-
-Even at full price, I could make the case that it would cost less than a production incident.
-
-## What Got Approved
-
-Five months after the first email, the proposal was approved and went into the customer's service catalogue for scoping. By that point we'd narrowed it to a smaller copy of two regional clusters to keep the cost down. I owned the business case and the design and sizing across three organizations. The platform teams own provisioning, which was still ahead of us.
+The proposal secured approval for two smaller regional clusters with representative load balancing and routing. I owned the business case, requirements, sizing and coordination. Provisioning remained with the platform teams and was still ahead at the end of this account. Approval is the demonstrated result; a delivered test service would require later evidence.

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ProseStyles from '../../components/ProseStyles.astro';
 import ReadTracker from '../../components/ReadTracker.astro';
+import { ogCard } from '../../lib/og';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes', ({ data }) => !data.draft);
@@ -15,7 +16,7 @@ const { Content } = await render(note);
 const fmt = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<Layout title={`${title} · Maxfield Allison`} description={summary} ogImage="/og/notes.png?v=1" ogType="article">
+<Layout title={`${title} · Maxfield Allison`} description={summary} ogImage={ogCard('notes')} ogType="article">
   <article class="max-w-[var(--container-shell)] mx-auto px-6 pt-12 sm:pt-16 pb-8">
     <div class="grid gap-4 md:gap-10 md:grid-cols-[var(--rail)_minmax(0,1fr)]">
       <div></div>
@@ -33,7 +34,7 @@ const fmt = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', d
             <Content />
           </div>
         </div>
-        <p class="mt-10 mb-0 text-[0.9375rem]"><a href="/notes">← All field notes</a></p>
+        <p class="mt-10 mb-0"><a href="/notes" class="button button-small button-quiet">Back to all field notes</a></p>
       </div>
     </div>
   </article>

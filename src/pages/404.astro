@@ -1,19 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { ogCard } from '../lib/og';
 ---
 
-<Layout title="Not found · Maxfield Allison" description="That page doesn't exist." noindex>
+<Layout title="This page isn't here. · Maxfield Allison" description="This page could not be found on Maxfield Allison's portfolio. Return home or explore the project studies." ogImage={ogCard('404')} noindex>
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-24 pb-16">
     <p class="font-mono text-sm text-[var(--color-accent)] mb-4">404</p>
     <h1 class="font-serif text-[2.25rem] sm:text-[2.75rem] font-semibold leading-tight tracking-[-0.01em] mb-4">
-      That page doesn't exist.
+      This page isn't here.
     </h1>
     <p class="text-[var(--color-ink-dim)] leading-relaxed mb-8">
-      This may be an old link, or I may have moved the page. You can get back to the site below.
+      The address may have changed, or the link may be wrong. The project index is a useful place to start again.
     </p>
-    <div class="flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm">
-      <a href="/">Home →</a>
-      <a href="/projects">Work →</a>
+    <div class="section-actions">
+      <a href="/projects" class="button">See the work</a>
+      <a href="/" class="button button-quiet">Go home</a>
     </div>
   </section>
 </Layout>

@@ -1,80 +1,209 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Glance from '../components/Glance.astro';
+import Icon from '../components/Icon.astro';
+import { SIGNAL_LABEL, type Signal } from '../data/signals';
+import { ogCard } from '../lib/og';
 
-// Deliberately selected, published writing. These links ship in the HTML even
-// when the sibling site is unavailable during a build. Use its clean URLs.
-const writing = [
-  {
-    title: 'How I use AI',
-    href: 'https://probablyfine.dev/blog/how-i-use-ai',
-    description: "I use these tools a lot. This is where I've landed on what that should mean for the work I put out.",
-  },
-  {
-    title: 'I built dnsweaver because I was tired of managing DNS by hand',
-    href: 'https://probablyfine.dev/blog/why-i-built-dnsweaver',
-    description: 'Every new service needed a DNS record. I wanted to stop doing that by hand.',
-  },
-  {
-    title: 'I just wanted to play games',
-    href: 'https://probablyfine.dev/blog/i-just-wanted-to-play-games',
-    description: 'My mom got me into DOS games. Wanting to play more of them eventually got me into working on computers.',
-  },
+// Home page: the site is a place one person built and runs. Arrival is the
+// building in its valley; work is a hall of lit units whose lights are
+// labelled signals; a unit opens a centred exhibit with the project's
+// at-a-glance figure, and is still a plain link to its case study without
+// JavaScript.
+
+const projects = await getCollection('projects', ({ data }) => !data.draft);
+const byId = (id: string) => {
+  const project = projects.find((p) => p.id === id);
+  if (!project) throw new Error(`home page: no project "${id}" in src/content/projects`);
+  return project;
+};
+
+// Every light on the page is one of these signals, set per project in its
+// frontmatter; the legend above the hall filters by them.
+// dnsweaver leads: it is the project other people use, and its unit carries a
+// direct link to the study beside the exhibit it opens.
+const hallOrder = ['dnsweaver', 'platefold', 'vacancyd', 'homelab', 'opnsense-frr', 'test-environment'];
+const units = hallOrder.map((id) => ({ id, project: byId(id) }));
+const productLink = (links: { label: string; url: string }[]) => links.find((l) => l.label === 'Product');
+
+// Practices rather than products, each with where it stands in the reader's
+// words. The light says whether it is in use now or already shipped.
+const systems: { title: string; signal: Signal; state: string; text: string }[] = [
+  { title: 'Collect before summarizing', signal: 'live', state: 'In use', text: 'Reconstructing project status was consuming the context needed to do the work. Where the evidence can be collected and joined by code, I prefer that repeatable collection before asking a model to summarize it.' },
+  { title: 'Keep concurrent work separate', signal: 'live', state: 'In use', text: "Several agents can work at once, but they still need clear ownership and somewhere safe to make changes. I use isolated work areas so useful parallel work doesn't become a shared pile of edits." },
+  { title: 'Fit the model to the task', signal: 'live', state: 'Ongoing practice', text: "I compare what a task needs with the tools and context a model will receive. A large collection of unused definitions still has a cost. More context isn't automatically more useful context." },
+  { title: 'Make owner permission explicit', signal: 'done', state: 'Released in Vacancyd', text: "A machine having enough GPU memory doesn't mean it's available to borrow. Vacancyd treats the owner's permission as a separate condition and gives the owner a way to pause lending." },
+  { title: 'Review before sending upstream', signal: 'live', state: 'In use', text: "I ground agent work in the receiving project's structure and conventions, then direct reviews and tests before submitting it. The maintainer should receive a change I've taken responsibility for understanding." },
+  { title: 'Teach enough to choose', signal: 'live', state: 'Ongoing practice', text: 'Colleagues bring practical questions about models, source retrieval and upstream contributions. I want the explanation to leave someone able to make their own judgment, including when the answer is still uncertain.' },
 ];
+
+// The origin, in the order the story is told.
+const origin = [
+  'Playing games with friends',
+  "Trying StarCraft's map editor",
+  'Working with Sims mods',
+  'Learning the computers behind the games',
+  'Running networks and virtual machines',
+  'Building tools for problems I keep meeting',
+];
+
+const writing = [
+  { title: 'How I use AI', href: 'https://probablyfine.dev/blog/how-i-use-ai' },
+  { title: 'Why I created null', href: 'https://probablyfine.dev/blog/why-i-created-null' },
+  { title: 'I built dnsweaver because I was tired of managing DNS by hand', href: 'https://probablyfine.dev/blog/why-i-built-dnsweaver' },
+  { title: 'If your post could have been written by anyone, it was written by no one', href: 'https://probablyfine.dev/blog/written-by-no-one' },
+];
+const utm = (campaign: string) => `?utm_source=maxfieldallison&utm_medium=site&utm_campaign=${campaign}`;
 ---
 
-<Layout>
-  <section class="portfolio-intro page-shell" aria-labelledby="intro-title">
-    <div>
-      <p class="eyebrow">Platform Engineering &amp; AI Enablement</p>
-      <h1 id="intro-title">How Far Can We Take This?</h1>
-      <p class="intro-copy">I design enterprise infrastructure and make the case for building it. I also look after what happens once it's running. Today that means owning an Azure platform that thousands of devices depend on across four global regions.</p>
-      <p class="intro-proof"><strong>38% fewer platform support tickets</strong> year over year, measured in the customer's ServiceNow.</p>
-      <div class="intro-links">
-        <a href="/resume" data-track="cta-resume" class="primary-link">Read my resume <span aria-hidden="true">↗</span></a>
-        <a href="/about">More about me <span aria-hidden="true">→</span></a>
-        <a href="https://gitlab.probablyfine.dev/maxfield-allison" rel="me noopener" data-umami-event="outbound-gitlab">GitLab activity <span aria-hidden="true">↗</span></a>
-      </div>
+<Layout
+  title="Maxfield Allison · I build software I want to use"
+  description="Maxfield Allison designs and maintains independent software, builds systems around AI agents and teaches people how to use them."
+  ogImage={ogCard('home')}
+  ogAlt="I build software I want to use · Software design, systems around AI agents, and teaching."
+>
+  <section class="arrival" aria-labelledby="intro-title">
+    <picture class="arrival-art">
+      <source media="(max-width: 47.99rem)" srcset="/images/arrival/hybrid-portrait-800.webp" />
+      <img src="/images/arrival/hybrid-wide-1915.webp" srcset="/images/arrival/hybrid-wide-1600.webp 1600w, /images/arrival/hybrid-wide-1915.webp 1915w" sizes="100vw" width="1915" height="821" alt="A long concrete, bronze and glass building on a forested bluff below snowy mountains, with mist in the valley and a river in the foreground." fetchpriority="high" />
+    </picture>
+    <div class="wrap arrival-copy">
+      <p class="eyebrow">Maxfield Allison</p>
+      <h1 id="intro-title">I build software I want to use.</h1>
+      <p class="arrival-summary">At work I look after an enterprise application. I design my own software and decide what ships, with agents writing much of the code. I build systems around agents and ordinary code, and teach people when to reach for each.</p>
+      <nav class="arrival-actions" aria-label="Go straight to">
+        <a href="#work" class="button">See the work</a>
+        <a href="/about" class="button button-quiet">About me</a>
+      </nav>
     </div>
-    <aside class="intro-aside" aria-labelledby="outside-title">
-      <p class="eyebrow">Outside Work</p>
-      <h2 id="outside-title">Server Legos</h2>
-      <p>I wanted a way to watch movies. Somehow that turned into a Kubernetes cluster and a house full of things I host myself. I'll still turn down a night of gaming if there's a project in the lab I'm excited about.</p>
-      <a href="https://probablyfine.dev/blog?utm_source=maxfieldallison&utm_medium=site&utm_campaign=portfolio" data-umami-event="outbound-probablyfine">Visit probablyfine.dev <span aria-hidden="true">↗</span></a>
-    </aside>
+    <p class="wrap arrival-credit">Concept art, AI-generated under my direction.</p>
   </section>
 
-  <section data-response-group class="portfolio-section page-shell" aria-labelledby="work-title">
-    <div class="section-intro">
-      <h2 id="work-title">Selected Work</h2>
+  <section id="work" class="section wrap" aria-labelledby="work-title" data-reveal>
+    <div class="section-heading">
+      <p class="eyebrow">Selected work</p>
+      <h2 id="work-title">What needed to change, and why</h2>
+      <p>I started with DNS records I was tired of changing by hand. The other projects started with wide diagrams, spare GPU capacity and problems I ran into while keeping systems running.</p>
     </div>
-    <details data-response data-response-disclosure class="work-example work-disclosure">
-      <summary><span class="eyebrow">Enterprise Architecture</span><span class="work-summary-title">Before It Hits Production</span><span class="work-open" aria-hidden="true">+</span></summary>
-      <div data-response-content class="work-summary-content"><p>Every change went straight to production. Getting a test environment approved took five months, from finding the right team to making the case for the money. I designed the environment, and the platform teams own the provisioning.</p><a href="/projects/test-environment" data-track="case-study-test-environment">Read the case study →</a></div>
-    </details>
-    <details data-response data-response-disclosure class="work-example work-disclosure">
-      <summary><span class="eyebrow">Open Source</span><span class="work-summary-title">DNS That Keeps Up</span><span class="work-open" aria-hidden="true">+</span></summary>
-      <div data-response-content class="work-summary-content"><p>I'd remove a service and forget its DNS record. After enough of that, I wanted a tool that would clean up after it. That's dnsweaver. I own the design and releases, with AI agents writing the code.</p><a href="/projects/dnsweaver" data-track="case-study-dnsweaver">Read the case study →</a></div>
-    </details>
-    <details data-response data-response-disclosure class="work-example work-disclosure">
-      <summary><span class="eyebrow">Upstream Contribution</span><span class="work-summary-title">The Issue a Bot Closed</span><span class="work-open" aria-hidden="true">+</span></summary>
-      <div data-response-content class="work-summary-content"><p>The BGP setting I needed wasn't exposed in the interface. An issue asking for it sat unresolved until a bot closed it. I picked it up, and the change shipped upstream.</p><a href="/projects/opnsense-frr" data-track="case-study-opnsense-frr">Read the case study →</a></div>
-    </details>
-    <p class="section-more"><a href="/projects">All case studies <span aria-hidden="true">→</span></a></p>
-    <p class="section-more">Newly released software: <a href="/projects/platefold" data-track="case-study-platefold">Plate|Fold</a> and <a href="/projects/vacancyd" data-track="case-study-vacancyd">Vacancyd</a>.</p>
-  </section>
-
-  <section class="portfolio-section page-shell" aria-labelledby="writing-title">
-    <div class="section-intro">
-      <h2 id="writing-title">Beyond the Case Studies</h2>
-      <p>I've been writing more at probablyfine.dev, about the things I'm working on and how I got into all of this in the first place.</p>
+    <div class="legend" role="group" aria-label="Filter by status">
+      {(['live', 'done'] as Signal[]).map((s) => (
+        <button type="button" class="legend-item" data-filter={s} aria-pressed="false"><span class={`light light-${s}`} aria-hidden="true"></span>{SIGNAL_LABEL[s]}</button>
+      ))}
     </div>
-    <ul class="writing-list">
-      {writing.map((post) => (
-        <li>
-          <h3><a href={`${post.href}?utm_source=maxfieldallison&utm_medium=site&utm_campaign=selected-writing`} data-umami-event="outbound-probablyfine">{post.title} <span aria-hidden="true">↗</span></a></h3>
-          <p>{post.description}</p>
+    <ul class="hall" data-hall>
+      {units.map(({ id, project }, index) => (
+        <li class:list={['unit', { 'unit-featured': index === 0 }]} data-signal={project.data.signal} data-reveal-item>
+          <a class="unit-face" href={`/projects/${id}`} data-exhibit={`exhibit-${id}`} data-track={`case-study-${id}`} data-glow>
+            <span class="unit-status"><span class={`light light-${project.data.signal}`} aria-hidden="true"></span><span>{SIGNAL_LABEL[project.data.signal]}</span>{project.data.state && <span class="unit-state">{project.data.state}</span>}</span>
+            <span class="unit-title">{project.data.title}</span>
+            <span class="unit-kind">{project.data.kind}</span>
+            <span class="unit-summary">{project.data.summary}</span>
+            <span class="unit-owner"><span class="case-role-label">Who did what</span>{project.data.role}</span>
+          </a>
+          {index === 0 && (
+            <a class="featured-case-link" href={`/projects/${id}`} data-track={`case-study-${id}`}>
+              Read the {project.data.title} case study<span aria-hidden="true">→</span>
+            </a>
+          )}
         </li>
       ))}
     </ul>
+    <div class="section-actions">
+      <a class="button button-quiet" href="/projects" data-track="case-study-index">All case studies</a>
+    </div>
   </section>
+
+  {units.map(({ id, project }) => {
+    const product = productLink(project.data.links);
+    return (
+      <dialog class="exhibit" id={`exhibit-${id}`} aria-labelledby={`exhibit-${id}-title`}>
+        <div class="exhibit-body">
+          <div class="exhibit-top">
+            <button type="button" class="button button-small button-quiet" data-close-exhibit>Back to work</button>
+            <span class="unit-status"><span class={`light light-${project.data.signal}`} aria-hidden="true"></span><span>{SIGNAL_LABEL[project.data.signal]}</span>{project.data.state && <span class="unit-state">{project.data.state}</span>}</span>
+          </div>
+          <p class="feature-label">{project.data.kind}</p>
+          <h3 id={`exhibit-${id}-title`}>{project.data.title}</h3>
+          <p class="exhibit-summary">{project.data.summary}</p>
+          {project.data.glance && <Glance glance={project.data.glance} />}
+          <dl class="exhibit-terms">
+            {project.data.problem && <div><dt>Problem</dt><dd>{project.data.problem}</dd></div>}
+            {project.data.outcome && <div><dt>Outcome</dt><dd>{project.data.outcome}</dd></div>}
+            {project.data.role && <div><dt>Who did what</dt><dd>{project.data.role}</dd></div>}
+          </dl>
+          <div class="card-actions">
+            <a class="button button-small" href={`/projects/${id}`} data-track={`case-study-${id}`}>Read the study</a>
+            {product && <a class="button button-small button-quiet" href={product.url} rel="noopener" data-umami-event={`outbound-${id}-product`}>Visit {new URL(product.url).hostname}</a>}
+            <button type="button" class="button button-small button-quiet" data-close-exhibit>Close project</button>
+          </div>
+        </div>
+      </dialog>
+    );
+  })}
+
+  <section id="ai" class="section wrap" aria-labelledby="ai-title" data-reveal>
+    <div class="section-heading">
+      <p class="eyebrow">Working with AI</p>
+      <h2 id="ai-title">Give the tools a useful job</h2>
+      <p>I use code to collect evidence I know how to find, then give the result to a model if it needs interpreting. I also design around who can act, what they can change and when someone needs to check the result.</p>
+    </div>
+    <ul class="systems">
+      {systems.map((s) => (
+        <li class="system" data-glow data-reveal-item>
+          <span class="unit-status"><span class={`light light-${s.signal}`} aria-hidden="true"></span><span>{s.state}</span></span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="section-actions">
+      <a class="button button-quiet" href="https://probablyfine.dev/ai" rel="noopener" data-umami-event="outbound-probablyfine">Read about AI use</a>
+    </div>
+  </section>
+
+  <section id="origin" class="section wrap" aria-labelledby="origin-title" data-reveal>
+    <div class="section-heading">
+      <p class="eyebrow">How I got here</p>
+      <h2 id="origin-title">I wanted to play with friends</h2>
+      <p>Games gave me a reason to learn how computers and networks worked. Editors, mods and spare machines made it possible to change things myself. I still enjoy that part, even when the project has become more interesting to me than the game.</p>
+    </div>
+    <ol class="origin" aria-label="From games to systems, in order">
+      {origin.map((stop) => <li data-reveal-item>{stop}</li>)}
+    </ol>
+    <div class="section-actions">
+      <a class="button button-quiet" href={`https://probablyfine.dev/blog/i-just-wanted-to-play-games${utm('origin')}`} rel="noopener" data-umami-event="outbound-probablyfine">Read how games led into computing.</a>
+    </div>
+  </section>
+
+  <section id="writing" class="section wrap" aria-labelledby="writing-title" data-reveal>
+    <div class="section-heading">
+      <p class="eyebrow">Further reading</p>
+      <h2 id="writing-title">The reasoning gets more room here</h2>
+      <p>A study can tell you what changed. A longer piece has room for the uncertainty, the failed approach and the question that followed. I publish those pieces at ProbablyFine.</p>
+    </div>
+    <ul class="writing-rows">
+      {writing.map((post) => (
+        <li data-reveal-item><a class="writing-row" href={`${post.href}${utm('selected-writing')}`} rel="noopener" data-umami-event="outbound-probablyfine"><span>{post.title}</span><span class="writing-where">On ProbablyFine</span></a></li>
+      ))}
+    </ul>
+    <div class="section-actions">
+      <a class="button button-quiet" href="https://probablyfine.dev/blog" rel="noopener" data-umami-event="outbound-probablyfine">All writing</a>
+    </div>
+  </section>
+
+  <section id="contact" class="section wrap" aria-labelledby="contact-title" data-reveal>
+    <div class="section-heading">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-title">Want to talk through something?</h2>
+      <p>If a project raised a question, or you see a useful connection to your own work, you're welcome to get in touch. Email is a good place to start.</p>
+    </div>
+    <div class="section-actions">
+      <a class="button" href="mailto:hello@maxfieldallison.com" data-umami-event="email-click"><Icon name="email" size={16} /> Email Max</a>
+      <a class="button button-quiet" href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin"><Icon name="linkedin" size={16} /> LinkedIn</a>
+      <a class="button button-quiet" href="/resume" data-track="cta-resume">Read the résumé</a>
+    </div>
+  </section>
+
+  <script is:inline src="/js/hall.js" defer></script>
 </Layout>

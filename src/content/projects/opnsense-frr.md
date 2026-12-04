@@ -1,51 +1,81 @@
 ---
-title: The Issue a Bot Closed
-summary: I needed a BGP setting that wasn't in the OPNsense interface. Other people had already asked for it, but the issue was closed.
-kind: open source
-role: Wrote it, upstreamed it
+title: OPNsense FRR
+summary: Exposed FRR's BGP maximum-paths setting in OPNsense so an anycast DNS setup could use equal-cost multipath routing, following the plugin's existing configuration structure.
+lead: I wanted my anycast DNS setup to use more than one equally good route. FRR already supported it. I wrote a patch to expose the BGP maximum-paths setting in OPNsense.
+description: Maxfield Allison's manual OPNsense contribution exposed FRR BGP maximum-paths, preserved defaults and shipped after testing, documentation and review.
+eyebrow: Upstream contribution · Routing configuration
+kind: Upstream contribution
+role: I wrote and tested this change manually, supplied documentation and worked through upstream review. It is separate from my later agent-implemented software.
+studyRole: I wrote this change manually and tested it on my secondary firewall before submitting the upstream pull request. I supplied documentation and applied four review suggestions. This contribution has direct hands-on implementation evidence.
 stack:
-  - PHP
-  - Phalcon
-  - FRR
-  - BGP
-  - OPNsense
+- OPNsense
+- FRR
+- EBGP
+- IBGP
+- Model/form/template configuration
 links:
-  - label: The pull request
-    url: https://github.com/opnsense/plugins/pull/5340
+- label: The pull request
+  url: https://github.com/opnsense/plugins/pull/5340
+signal: done
+state: Merged · Shipped in plugin 1.52
+studyState: Merged March 27, 2026 · Shipped in FRR plugin 1.52
+glance:
+  kind: timeline
+  caption: An existing request closed through inactivity; a manually implemented and tested patch then went through documentation, review, merge and release.
+  tracks:
+  - steps:
+    - when: August 2025
+      title: Issue opened
+      lines:
+      - A bot marks it low priority within twenty minutes
+    - when: February 2026
+      title: Bot closes it
+      lines:
+      - 180 days without activity
+    - when: Eight days later
+      title: I said I'd do it
+      lines:
+      - Five people were still waiting
+    - when: 27 March 2026
+      title: Merged
+      lines:
+      - Shipped in plugin version 1.52
+      key: true
+  facts:
+  - value: '35'
+    label: lines changed
+  - value: '5'
+    label: files
+  - value: '2'
+    label: new fields, EBGP and IBGP
 featured: true
-order: 3
+order: 5
 date: 2026-03-27
 draft: false
 ---
 
-Somebody opened it in August 2025. They wanted `maximum-paths` for BGP exposed in the OPNsense GUI, which FRR has supported for years and the interface simply never surfaced.
+## Problem
 
-A bot marked it low priority within twenty minutes for not using an issue template. Then somebody else turned up who wanted the same thing and did their homework about it. They included links to the FRR documentation, full lab topology, and `vtysh` output showing multipath routes actually installed. The maintainers said, reasonably, that a pull request was what this needed and it should be tightly scoped.
+My anycast DNS setup needed equal-cost multipath routing. FRR supported BGP maximum-paths, but OPNsense didn't provide the setting in its interface. A request already existed: it had been opened in August 2025, then closed automatically in February 2026 after 180 inactive days.
 
-Nobody wrote one. In February 2026 the bot closed the issue automatically after a hundred and eighty days of inactivity.
+I offered to work on it eight days after that closure. The need was narrow enough to describe precisely. I wasn't adding multipath routing to FRR; I was exposing an existing capability through the way OPNsense manages configuration.
 
-## Eight Days Later
+## Follow the project that's already there
 
-I needed the same thing. My DNS tier advertises an anycast address over BGP and without `maximum-paths` the traffic commits to one path instead of spreading across the ones available.
+The change added advanced EBGP and IBGP fields. Both accept values from 1 to 128, and leaving a field empty preserves FRR's default. That empty behavior matters because adding a new field shouldn't silently choose a value for existing users.
 
-So I said I'd do it, and asked whether anyone else was already on it so we wouldn't duplicate the work. Five people reacted to that comment. I had not expected five people to be sitting on a closed issue waiting.
+I followed the plugin's existing model, form and template structure. The implementation touched 35 lines across five files. It was a small patch, but it crossed the places needed to move a setting from the interface into the generated configuration.
 
-I tested some changes and did the manual implementation for my own network and then got sidetracked for six weeks, which somebody eventually asked about in the thread. My bad.
+I tested on my secondary firewall before opening the pull request. That gave me a system on which to check the change without treating a plausible code edit as sufficient evidence of routing behavior.
 
-## Thirty-Five Lines, Five Files
+## Finish the upstream work
 
-I'd written and learned some PHP for OPNsense once before, adding a maximum packet length field to the traffic shaper, so the framework wasn't brand new territory. That said, it's still strictly layered. A model file declares the field and what counts as a valid value. A form file says how it appears. A template renders it into the config the daemon reads. Miss any of these and you end up with a setting that saves and does nothing, or a config line with no way to set it.
+Review included a request for documentation. I supplied it and applied four suggestions. Working within another project's conventions included that review work; the initial patch wasn't the whole contribution.
 
-I read the fields on either side of mine that already worked, copied how they were put together, and tested it on my secondary firewall.
+The change merged on March 27, 2026 and shipped in FRR plugin 1.52. Two users subsequently reported ECMP working. Their reports support that particular outcome, rather than a claim about every possible routing topology.
 
-Two fields, EBGP and IBGP, both marked advanced. Bounded one to 128. Empty leaves FRR on its own default instead of writing a 1.
+I had made a separate OPNsense core contribution in 2020, adding maximum packet length to traffic-shaper rules. These are two contributions six years apart. They also have a different implementation history from the independent applications where agents write much of the code under my direction.
 
-## Back in the Thread
+## Outcome
 
-I got told off for deleting the pull request template, which was fair. Somebody hit merge conflicts on my branch and let me know, mentioning they were hand-editing their config files in the meantime and hated it. A maintainer posted an `opnsense-patch` command so people could run my unmerged commit on their own firewalls, which I hadn't thought to offer.
-
-A maintainer reviewed it and asked for documentation. I wrote that the next day. Four suggestions came back and I applied all four.
-
-It merged on 27 March and shipped in plugin version 1.52. Two people came back afterwards to say ECMP was working on their setups.
-
-The changelog credits me by username, and my username is my name. It's a good feeling every time. Needing something, finding out other people need it too, building it, and then closing an issue you didn't open and other people had been waiting on.
+OPNsense users gained advanced EBGP and IBGP maximum-paths fields while retaining FRR defaults when left empty. The patch shipped upstream after documentation and review, and two users reported working ECMP. My contribution was the interface-to-configuration change and its testing, within FRR's existing routing capability.

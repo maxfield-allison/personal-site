@@ -31,7 +31,13 @@ export default defineConfig({
     format: 'file',
   },
   trailingSlash: 'never',
+  // Case-study prose is written with straight quotes, and the page and card
+  // text around it is too. Without this, Markdown alone would curl them.
+  markdown: { smartypants: false },
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    // Small processed scripts must remain external: the site's CSP permits
+    // same-origin scripts, and intentionally does not allow inline JavaScript.
+    build: { assetsInlineLimit: (filePath) => filePath.endsWith('.js') ? false : undefined },
   }
 });

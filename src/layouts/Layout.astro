@@ -5,12 +5,15 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import SiteResponse from '../components/SiteResponse.astro';
 import '../styles/response.css';
+import { ogCard, ogCardAlt } from '../lib/og';
 
 interface Props {
   title?: string;
   description?: string;
   bare?: boolean;
   ogImage?: string;
+  /** Alternative text for the share card, when the title alone does not describe it. */
+  ogAlt?: string;
   ogType?: string;
   /** Keep a page out of search results while it is still a shell. A route that
       builds before its content exists is reachable and indexable the moment it
@@ -21,9 +24,10 @@ interface Props {
 
 const {
   title = 'Maxfield Allison',
-  description = 'Platform engineering and AI enablement. Ten years working with enterprise customers, from platform design and funding to running the result.',
+  description = 'Maxfield Allison designs and maintains independent software, builds systems around AI agents and teaches people how to use them.',
   bare = false,
   ogImage: ogImageProp,
+  ogAlt,
   ogType = 'website',
   noindex = false,
 } = Astro.props;
@@ -34,8 +38,8 @@ const {
 let cleanPath = Astro.url.pathname.replace(/\.html$/, '');
 if (cleanPath.endsWith('/index')) cleanPath = cleanPath.slice(0, -'index'.length);
 const canonical = new URL(cleanPath || '/', Astro.site ?? 'https://maxfieldallison.com');
-// Versioned so social scrapers fetch a fresh cache key. Bump on image change.
-const ogImage = new URL(ogImageProp ?? '/og.png?v=2', Astro.site ?? 'https://maxfieldallison.com');
+// Versioned so social scrapers fetch a fresh cache key; the version lives in src/lib/og.ts.
+const ogImage = new URL(ogImageProp ?? ogCard('home'), Astro.site ?? 'https://maxfieldallison.com');
 
 // Structured data: helps search engines and recruiter tools resolve me as a
 // single entity across surfaces. Deduped by the stable @id / identity fields.
@@ -84,13 +88,14 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151b18" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e0f11" />
+    {/* Applies a saved theme choice before first paint. */}
+    <script is:inline src="/js/theme.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -102,8 +107,7 @@ const personLd = {
         which the browser only parses after fetching it — without these the
         first paint swaps fonts visibly. Serif and sans carry visible text on
         every page; mono is label-sized and can arrive with the stylesheet. */}
-    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -117,7 +121,7 @@ const personLd = {
     <meta property="og:image" content={ogImage.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:alt" content={ogAlt ?? ogCardAlt(ogImage.pathname) ?? title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -138,12 +142,16 @@ const personLd = {
         namespace, so internal links keep their view transition — see the
         header comment in public/js/interactions.js. */}
     <script is:inline defer src="/js/interactions.js"></script>
+    {/* Entrance reveals, the pointer glow and the occasional status-light
+        flicker. Everything it drives is optional: see the file header. */}
+    <script is:inline defer src="/js/motion.js"></script>
   </head>
   <body class="min-h-screen flex flex-col">
     {bare ? (
       <slot />
     ) : (
       <>
+        <div class="atmosphere" aria-hidden="true"><span class="fog fog-far"></span><span class="fog fog-near"></span><span class="motes"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
         <a href="#main-content" class="skip-link" data-track="skip-link">Skip to content</a>
         <Nav />
         <main id="main-content" tabindex="-1" class="flex-1">

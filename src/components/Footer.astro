@@ -1,4 +1,5 @@
 ---
+// The theme control offers Light, Whimsical, Dark and OLED.
 // Shape kept deliberately identical to probablyfine-site/src/components/Footer.astro:
 // the identity link row and the cross-site network strip are the verbatim layer
 // shared by both sites. Only the tagline, the trailing site-specific link
@@ -14,37 +15,37 @@ const year = new Date().getFullYear();
   >
     <div>
       <p>© {year} Maxfield Allison</p>
-      <p class="mt-1 text-[var(--color-ink-dim)]">Feel free to reach out.</p>
+      <p class="mt-1 text-[var(--color-ink-dim)]">The work is here. The writing, software downloads and older games are at ProbablyFine.</p>
     </div>
-    <div class="flex flex-wrap gap-x-5 gap-y-2">
-      <a href="mailto:maxfield.allison@gmail.com" rel="me" data-umami-event="email-click" class="inline-flex items-center gap-1.5">
+    <div class="footer-chips flex flex-wrap gap-2">
+      <a href="mailto:maxfield.allison@gmail.com" rel="me" data-umami-event="email-click" class="chip-link">
         <Icon name="email" size={14} /> Email
       </a>
-      <a href="https://github.com/maxfield-allison" rel="me noopener" data-umami-event="outbound-github" class="inline-flex items-center gap-1.5">
+      <a href="https://github.com/maxfield-allison" rel="me noopener" data-umami-event="outbound-github" class="chip-link">
         <Icon name="github" size={14} /> GitHub
       </a>
       <a href="https://gitlab.probablyfine.dev/maxfield-allison" rel="me noopener" data-umami-event="outbound-gitlab" class="inline-flex items-center gap-1.5">
         <Icon name="gitlab" size={14} /> GitLab
       </a>
-      <a href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin" class="inline-flex items-center gap-1.5">
+      <a href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin" class="chip-link">
         <Icon name="linkedin" size={14} /> LinkedIn
       </a>
-      <a href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky" class="inline-flex items-center gap-1.5">
+      <a href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky" class="chip-link">
         <Icon name="bluesky" size={14} /> Bluesky
       </a>
-      <a href="https://www.facebook.com/maxfield.allison" rel="me noopener" data-umami-event="outbound-facebook" class="inline-flex items-center gap-1.5">
+      <a href="https://www.facebook.com/maxfield.allison" rel="me noopener" data-umami-event="outbound-facebook" class="chip-link">
         <Icon name="facebook" size={14} /> Facebook
       </a>
-      <a href="https://github.com/maxfield-allison/personal-site" rel="noopener" data-umami-event="outbound-source" class="inline-flex items-center gap-1.5">
+      <a href="https://github.com/maxfield-allison/personal-site" rel="noopener" data-umami-event="outbound-source" class="chip-link">
         <Icon name="github" size={14} /> Source
       </a>
     </div>
   </div>
-  <div class="max-w-[var(--container-shell)] mx-auto px-6 pb-10 space-y-2">
+  <div class="max-w-[var(--container-shell)] mx-auto px-6 pb-10 space-y-3">
     <p class="font-mono text-[11px] text-[var(--color-ink-dim)]">
-      <span class="text-[var(--color-accent)]">maxfieldallison.com</span>
+      <span class="text-[var(--color-ink)]">maxfieldallison.com</span>
       <span class="text-[var(--color-ink-dim)]"> · </span>
-      <a href="https://probablyfine.dev?utm_source=maxfieldallison&utm_medium=site" rel="noopener" data-umami-event="outbound-probablyfine" class="hover:text-[var(--color-ink)]">probablyfine.dev</a>
+      <a href="https://probablyfine.dev?utm_source=maxfieldallison&utm_medium=site" rel="noopener" data-umami-event="outbound-probablyfine" class="text-link">probablyfine.dev</a>
       <span class="text-[var(--color-ink-dim)]">. Two sites, one person.</span>
     </p>
     {/* One privacy policy covers both sites, and it lives on probablyfine.dev.
@@ -59,13 +60,13 @@ const year = new Date().getFullYear();
         href="https://probablyfine.dev/privacy?utm_source=maxfieldallison&utm_medium=site"
         rel="noopener"
         data-umami-event="outbound-privacy"
-        class="hover:text-[var(--color-ink)]"
+        class="text-link"
       >Privacy</a>
       <span class="text-[var(--color-ink-dim)]"> · </span>
       <a
         href="https://probablyfine.dev/accessibility?utm_source=maxfieldallison&utm_medium=site"
         rel="noopener"
-        class="hover:text-[var(--color-ink)]"
+        class="text-link"
       >Accessibility</a>
       <span class="text-[var(--color-ink-dim)]"> · one page each for both sites, on probablyfine.dev</span>
     </p>

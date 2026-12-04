@@ -1,0 +1,54 @@
+{
+  "404": {
+    "title": "Maxfield Allison",
+    "subtitle": "Page not found"
+  },
+  "about": {
+    "title": "About Maxfield Allison",
+    "subtitle": "Building software, running systems and teaching."
+  },
+  "dnsweaver": {
+    "title": "dnsweaver",
+    "subtitle": "DNS that follows the services"
+  },
+  "home": {
+    "title": "I build software I want to use.",
+    "subtitle": "Software design, systems around AI agents, and teaching."
+  },
+  "homelab": {
+    "title": "Homelab",
+    "subtitle": "Run it long enough to find out"
+  },
+  "notes": {
+    "title": "Maxfield Allison",
+    "subtitle": "Notes"
+  },
+  "opnsense-frr": {
+    "title": "OPNsense FRR",
+    "subtitle": "A missing setting, carried upstream"
+  },
+  "platefold": {
+    "title": "Plate|Fold",
+    "subtitle": "Give the figure enough room"
+  },
+  "projects": {
+    "title": "Maxfield Allison",
+    "subtitle": "Work with a reason behind it."
+  },
+  "resume": {
+    "title": "Maxfield Allison",
+    "subtitle": "Résumé"
+  },
+  "test-environment": {
+    "title": "Enterprise test environment",
+    "subtitle": "Make the next decision testable"
+  },
+  "uses": {
+    "title": "Maxfield Allison",
+    "subtitle": "What I use, and why"
+  },
+  "vacancyd": {
+    "title": "Vacancyd",
+    "subtitle": "The owner still gets a say"
+  }
+}

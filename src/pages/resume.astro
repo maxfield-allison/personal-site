@@ -1,12 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { ogCard } from '../lib/og';
 
 const skills = {
-  Cloud: ['Microsoft Azure', 'Azure Front Door', 'Application Gateway', 'Load Balancing', 'Cloud Migration'],
-  Platform: ['Kubernetes', 'Talos Linux', 'ArgoCD', 'GitLab', 'GitOps', 'Proxmox VE', 'Ceph', 'Docker'],
-  'Automation & Integration': ['Terraform / OpenTofu', 'Ansible', 'GitLab CI/CD', 'PowerShell', 'REST APIs & Webhooks'],
-  'Architecture & Delivery': ['Solution Architecture', 'AI Agent Orchestration & Governance', 'ServiceNow (CHG / RITM / SCTASK)', 'Knowledge Management', 'Requirements & Sizing', 'Stakeholder Management', 'Customer-Facing Consulting'],
-  'Operations & Data': ['Linux', 'Prometheus / Grafana / Alertmanager', 'Network Security', 'Firewalls', 'SQL Server', 'Technical Leadership'],
+  'Platform ownership': ['Application operations', 'Escalation', 'Requirements', 'Business cases', 'Cross-team coordination'],
+  Infrastructure: ['Azure platform context', 'Linux', 'Virtualization', 'Kubernetes operations with assistance'],
+  Networking: ['DNS', 'Routing diagnosis', 'OPNsense', 'BGP maximum-paths contribution'],
+  'Software direction': ['Product requirements', 'Architecture choices', 'Agent implementation direction', 'Review and release approval'],
+  Communication: ['Documentation', 'Practical AI teaching', 'Upstream review', 'Stakeholder coordination'],
 };
 
 const experience = [
@@ -16,16 +17,20 @@ const experience = [
     dates: 'June 2024 - Present',
     pageBreak: false,
     bullets: [
-      'Named application owner and single global escalation point for an enterprise output-management platform on Azure, serving thousands of devices across four global regions.',
-      "Cut platform support tickets 38% year over year, measured in the customer's ServiceNow, through improvements to operations, documentation and self-service.",
-      "Reworking the account's operational data and documentation for use by AI agents and Microsoft Power Automate flows.",
-      'Won funding for a test environment that mirrors production and defined the design, sizing and resource requirements across three organizations. Platform teams own provisioning.',
-      'Found configuration faults in cloud firewalls and microsegmentation, including one breaking DNS globally, and worked with the responsible teams and vendors to get them corrected.',
-      'Contributed to the architecture decisions for the on-premises to Azure migration and the geo-redundancy re-architecture.',
-      'Established procedures for a global support team and coached specialists into primary platform roles.',
-      'Identified which platform servers needed group-policy changes during legacy-protocol remediation. Owned the IIS and application changes and automated internal certificate renewal.',
-      'Wrote the backup and recovery runbook now used company-wide during major platform incidents.',
-      'Earned top-tier customer survey scores and personal recognition from the client; contributed to a five-year contract renewal.',
+      'Application owner and single global escalation point for an enterprise output-management platform on Microsoft Azure.',
+      'Platform scope includes thousands of devices across four global regions, with geo-routing, redundancy and operational responsibility.',
+      'Contribute to architecture decisions and define requirements and sizing for platform changes.',
+      'Develop business cases and coordinate with platform, security and vendor teams; cloud provisioning and several security/network layers remain with those teams.',
+    ],
+    // Results the role produced, kept apart from what the role is so the two
+    // are not read as one claim.
+    results: [
+      "Platform-related support ticket volume fell 38% year over year, measured in the customer's ServiceNow.",
+      'Contributed to a five-year contract extension, with strong customer survey results and personal client recognition.',
+      'Work includes an SNMP v3 security upgrade across several thousand healthcare devices and IIS/application changes during legacy-protocol remediation.',
+      'Automated internal certificate renewal in the work platform and produced backup/recovery documentation used during major platform incidents.',
+      'Diagnosed cloud firewall and microsegmentation faults affecting DNS.',
+      'Coached specialists into primary platform roles.',
     ],
   },
   {
@@ -58,19 +63,19 @@ const projects = [
     name: 'dnsweaver',
     href: 'https://maxfieldallison.com/projects/dnsweaver',
     detail:
-      'Open-source tool that keeps DNS records in step with containers and VMs, including support for Technitium, Pi-hole, AdGuard, and Cloudflare. I own the design and releases; AI agents write the code. CI checks tests and security before release.',
+      'Designed and maintain a DNS reconciliation tool with separate source/provider integrations and TXT ownership records. Direct agent implementation, reviews and tests and approve releases. Outside contributors have extended support for their environments. MIT-licensed; v3.5.1 documents seven sources and twelve providers.',
   },
   {
     name: 'Plate|Fold',
     href: 'https://maxfieldallison.com/projects/platefold',
     detail:
-      'Defined and released Plate|Fold, a cross-platform document-to-PDF tool that keeps wide diagrams and tables readable; directed AI implementation and owned product and release decisions.',
+      'Defined a PDF conversion product that measures diagrams and tables before choosing placement. Directed agent implementation across desktop, CLI and authenticated Linux browser-server routes, tested installs and approved releases. v1.0.3 includes Windows, Linux and Apple Silicon macOS desktop delivery.',
   },
   {
     name: 'Vacancyd',
     href: 'https://maxfieldallison.com/projects/vacancyd',
     detail:
-      'Defined and released Vacancyd, a Rust service that gates borrowed inference work against owner policy and available resources; directed AI implementation and tested its behavior on my workstation.',
+      'Designed resource admission around separate owner-policy and capacity checks. Directed agent implementation and tested on my workstation, including lock/unlock and upgrades. Released Windows/Linux routes return explicit refusal guidance when lending is unavailable. Apache-2.0; macOS unsupported, Linux ARM64 preview.',
   },
   {
     name: 'GitLab, GitOps & Kubernetes Homelab',
@@ -79,24 +84,30 @@ const projects = [
       'Talos Kubernetes on Proxmox/Ceph, with ArgoCD managing application configuration. GitLab and the databases stay outside Kubernetes to avoid depending on that cluster during recovery. Linux, macOS and Windows runners support AI-assisted implementation, CI secret scanning and release checks, with Prometheus and Alertmanager for monitoring.',
   },
   {
-    name: 'OPNsense (upstream)',
+    name: 'OPNsense FRR',
     href: 'https://maxfieldallison.com/projects/opnsense-frr',
     detail:
-      'Two contributions merged upstream: traffic-shaper packet length (core, 2020) and BGP ECMP maximum-paths with documentation (FRR plugin, 2026, shipped in 1.52).',
+      'Manually added advanced EBGP/IBGP maximum-paths fields, preserving defaults when empty. Tested on a secondary firewall, supplied documentation and applied review feedback. Merged March 27, 2026 and shipped in FRR plugin 1.52; two users reported working ECMP.',
+  },
+  {
+    name: 'Enterprise test environment',
+    href: 'https://maxfieldallison.com/projects/test-environment',
+    detail:
+      "Owned the business case, requirements, sizing and coordination for smaller regional test clusters with representative routing and load balancing. Approval followed five months of work across three organizations. Provisioning remained with platform teams and was ahead at this account's endpoint.",
   },
 ];
 ---
 
-<Layout title="Resume · Maxfield Allison" description="Ten years working with enterprise customers, now as an Azure platform owner. Experience, projects, and a downloadable resume." ogImage="/og/resume.png?v=2">
+<Layout title="Résumé · Maxfield Allison" description="Maxfield Allison's experience in enterprise application ownership, architecture coordination, software design, agent-directed development and upstream contribution." ogImage={ogCard('resume')}>
   <div class="resume max-w-[var(--container-shell)] mx-auto px-6 pt-12 pb-16">
     <div class="no-print mb-10 flex items-center justify-between">
-      <a href="/" class="font-mono text-sm text-[var(--color-ink-dim)] no-underline">← Home</a>
+      <a href="/" class="button button-small button-quiet">Back to home</a>
       <button
-        onclick="window.print()"
+        data-print
         data-umami-event="resume-print"
-        class="font-mono text-sm border border-[var(--color-line)] rounded px-3 py-1.5 text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] hover:border-[var(--color-accent)]/60 transition-colors"
+        class="button button-small button-quiet"
       >
-        Print
+        Print résumé
       </button>
     </div>
 
@@ -106,10 +117,10 @@ const projects = [
         This is the one light element on the site: it reads as a sheet of paper
         lying on the desk, an object on the page rather than page chrome. */}
     <section class="no-print grid gap-8 sm:gap-10 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] items-start mb-14">
-      <a href="/resume.pdf?v=24d7890597c2" data-umami-event="resume-download" class="block group no-underline hover:no-underline">
+      <a href="/resume.pdf?v=9be180d7ae22" data-umami-event="resume-download" class="block group no-underline hover:no-underline">
         <img
-          src="/resume-cover.png?v=a18dddb9a77f"
-          alt="First page of the resume PDF"
+          src="/resume-cover.png?v=4c8a4970e3e2"
+          alt="Preview of Maxfield Allison's résumé, with experience, selected projects and certifications."
           width="816"
           height="1056"
           loading="eager"
@@ -118,24 +129,19 @@ const projects = [
         />
       </a>
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-ink-dim)] m-0">Resume</p>
-        <h1 class="mt-4 mb-0 font-serif text-[2rem] sm:text-[2.375rem] font-semibold leading-tight tracking-[-0.01em]">
-          Maxfield Allison
+        <p class="eyebrow">Résumé</p>
+        <h1 class="page-title resume-title">
+          Résumé
         </h1>
         <p class="mt-3 mb-0 font-serif text-lg text-[var(--color-ink-dim)]">
-          Platform Engineering &amp; AI Enablement · Platform Owner · Alabaster, Alabama
+          Senior Specialist, Technical Account Support · Ricoh USA, Inc.
         </p>
         <p class="mt-5 mb-0 text-[0.9375rem] leading-relaxed text-[var(--color-ink-dim)] measure">
-          You can read my resume below or download a copy to keep.
+          I own an enterprise output-management platform, contribute to architecture decisions and coordinate the work needed to keep it useful. My independent software adds product design and release responsibility, with agent implementation disclosed separately from work I've carried out manually.
         </p>
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-7 text-[0.9375rem] font-medium">
-          <a
-            href="/resume.pdf?v=24d7890597c2"
-            data-umami-event="resume-download"
-            class="border border-[var(--color-accent)] rounded-sm px-5 py-2.5 no-underline hover:no-underline hover:bg-[var(--color-accent)]/[0.08] transition-colors"
-            >Download PDF →</a
-          >
-          <a href="#experience" data-track="resume-read-online">Read it here →</a>
+        <div class="section-actions resume-actions">
+          <a href="/resume.pdf?v=9be180d7ae22" data-umami-event="resume-download" class="button">Download PDF</a>
+          <a href="#experience" data-track="resume-read-online" class="button button-quiet">Read résumé</a>
         </div>
         <p class="mt-6 mb-0 font-mono text-xs text-[var(--color-ink-dim)]">
           resume.pdf · US Letter · maxfield.allison@gmail.com · maxfieldallison.com · github.com/maxfield-allison · linkedin.com/in/maxfield-allison
@@ -164,7 +170,7 @@ const projects = [
 
     <section class="mb-6">
       <p class="text-[var(--color-ink-dim)] leading-relaxed">
-        I've spent ten years working with enterprise customers, from field support to global platform ownership. Today I'm the application owner and single global escalation point for an Azure platform serving thousands of devices across four regions. I contribute to architecture decisions, make the case for improvements, and work with the teams responsible for implementing them. Outside work, I run a Kubernetes homelab and direct AI-assisted software projects, including dnsweaver, Plate|Fold and Vacancyd.
+        Application owner and single global escalation point for an enterprise output-management platform on Azure, serving thousands of devices across four global regions. I contribute to architecture decisions, define requirements and sizing, build business cases and coordinate with platform, security and vendor teams. My independent work includes software product design, agent-directed implementation and release responsibility. I also operate a home lab and contribute upstream. I distinguish the decisions I own from resources other teams provision and code agents implement.
       </p>
     </section>
 
@@ -172,18 +178,30 @@ const projects = [
       <h2 class="resume-h2">Experience</h2>
       {
         experience.map((job) => (
-          <div class:list={['mb-4', 'resume-job', { 'resume-page-two': job.pageBreak }]}>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h3 class="font-semibold text-[var(--color-ink)]">{job.role}</h3>
-              <span class="font-mono text-xs text-[var(--color-ink-dim)]">{job.dates}</span>
+          <>
+            <div class:list={['mb-4', 'resume-job', { 'resume-page-two': job.pageBreak }]}>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 class="font-semibold text-[var(--color-ink)]">{job.role}</h3>
+                <span class="font-mono text-xs text-[var(--color-ink-dim)]">{job.dates}</span>
+              </div>
+              <p class="text-sm text-[var(--color-ink-dim)] mb-2">{job.org}</p>
+              <ul class="space-y-1 resume-list">
+                {job.bullets.map((b) => (
+                  <li class="text-sm text-[var(--color-ink-dim)] leading-relaxed">{b}</li>
+                ))}
+              </ul>
             </div>
-            <p class="text-sm text-[var(--color-ink-dim)] mb-2">{job.org}</p>
-            <ul class="space-y-1 resume-list">
-              {job.bullets.map((b) => (
-                <li class="text-sm text-[var(--color-ink-dim)] leading-relaxed">{b}</li>
-              ))}
-            </ul>
-          </div>
+            {job.results && (
+              <div class="mb-4 resume-job" data-resume-career-evidence>
+                <h3 class="font-semibold text-[var(--color-ink)]">Selected career results</h3>
+                <ul class="space-y-1 resume-list">
+                  {job.results.map((r) => (
+                    <li class="text-sm text-[var(--color-ink-dim)] leading-relaxed">{r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
         ))
       }
     </section>
@@ -208,7 +226,7 @@ const projects = [
             Object.entries(skills).map(([group, items]) => (
               <p class="text-sm">
                 <span class="font-semibold text-[var(--color-ink)]">{group}:</span>
-                <span class="text-[var(--color-ink-dim)]"> {items.join(', ')}</span>
+                <span class="text-[var(--color-ink-dim)]"> {items.join(' · ')}</span>
               </p>
             ))
           }
@@ -233,6 +251,7 @@ const projects = [
       </div>
     </div>
   </div>
+  <script is:inline src="/js/print.js" defer></script>
 </Layout>
 
 <style>
@@ -242,8 +261,9 @@ const projects = [
      into the generated PDF, which is the same page printed. */
   .resume-h2 {
     font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.75rem;
+    font-weight: 720;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
     border-bottom: 1px solid var(--color-line);
     padding-bottom: 0.35rem;
@@ -307,7 +327,7 @@ const projects = [
     .resume-tail {
       display: grid;
       grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 1.25rem;
+      gap: 0.9rem;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -328,16 +348,27 @@ const projects = [
     .resume-h2 {
       font-size: 1.1rem;
       padding-bottom: 0.2rem;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.25rem;
     }
     .resume li,
     .resume section p {
       line-height: 1.22;
     }
+    /* The history and project entries carry more text than they used to, so
+       they set slightly smaller and tighter to keep the PDF at two pages. */
+    .resume .resume-job li,
+    .resume section p {
+      font-size: 0.81rem;
+      line-height: 1.16;
+    }
+
     .resume :global(.mb-4) {
       margin-bottom: 0.5rem !important;
     }
     .resume :global(.mb-3) {
+      margin-bottom: 0.35rem !important;
+    }
+    .resume :global(.mb-4.resume-job) {
       margin-bottom: 0.35rem !important;
     }
     .resume :global(.space-y-1 > * + *) {

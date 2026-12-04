@@ -1,55 +1,51 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import DocSection from '../../components/DocSection.astro';
-import Figure from '../../components/Figure.astro';
-import RecordFlow from '../../components/RecordFlow.astro';
-import { fetchStars } from '../../lib/github';
+import PageHead from '../../components/PageHead.astro';
+import Glance from '../../components/Glance.astro';
+import { SIGNAL_LABEL } from '../../data/signals';
+import { ogCard } from '../../lib/og';
 
+// Every case study card carries the same facts (status, the story in a
+// sentence, who did what) and its own at-a-glance figure, so the point lands
+// without a click. The cards are not identical: a figure that reads across
+// (a timeline, two lanes) gets the full width under its story, and the others
+// alternate sides down the page.
+const WIDE = new Set(['timeline', 'before-after']);
+let beside = 0;
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
 );
-const [flagship, ...rest] = projects;
-
-const flagshipRepo = flagship?.data.links.find((l) => /github\.com/i.test(l.url))?.url;
-const stars = await fetchStars(flagshipRepo);
 ---
 
-<Layout title="Work · Maxfield Allison" description="Case studies in enterprise infrastructure and independent software, including dnsweaver, Plate|Fold, Vacancyd and upstream contributions." ogImage="/og/projects.png?v=2">
-  {/* Document header. The catalog reads as one numbered sequence: the flagship
-      carries a plate, the rest are ruled entries, and the folios run in order
-      so the hierarchy is legible without any change in chrome. */}
-  <section class="max-w-[var(--container-shell)] mx-auto px-6">
-    <div class="grid gap-4 md:gap-10 md:grid-cols-[var(--rail)_minmax(0,1fr)] pt-16 pb-4 sm:pt-24">
-      <div></div>
-      <div>
-        <p class="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-ink-dim)] m-0">Case Studies</p>
-        <h1 class="mt-5 mb-0 font-serif text-[2.25rem] sm:text-[2.75rem] font-semibold leading-tight tracking-[-0.01em]">
-          Work
-        </h1>
-        <p class="mt-5 mb-0 font-serif text-lg leading-[1.65] text-[var(--color-ink-dim)] max-w-[58ch]">
-          Projects I've worked on, the decisions behind them, and how far each one has come.
-        </p>
-        <div class="rule-double mt-7"></div>
-      </div>
-    </div>
-  </section>
+<Layout title="Work with a reason behind it. · Maxfield Allison" description="Six project studies by Maxfield Allison, from DNS reconciliation and readable PDFs to infrastructure operations, upstream routing work and an approved test design." ogImage={ogCard('projects')}>
+  <PageHead label="Projects" title="Work with a reason behind it." lead="These are tools I designed, infrastructure I operate, a patch I wrote and a proposal I carried to approval. Each study explains the decision and who did the work." />
 
-  <DocSection label="The Work" labelAs="h2" spacing="tight">
-    {
-      flagship && (
-        <ProjectCard project={flagship} variant="flagship" stars={stars}>
-          {flagship.id === 'dnsweaver' && (
-            <Figure n={1} caption="record flow: seven sources reconciled to eleven providers" class="mt-6">
-              <RecordFlow />
-            </Figure>
-          )}
-        </ProjectCard>
-      )
-    }
-    <div class="mt-8">
-      {rest.map((project) => <ProjectCard project={project} />)}
-    </div>
-  </DocSection>
+  <ul class="wrap work-list">
+    {projects.map((project) => {
+      const { title, summary, kind, role, signal, state, glance } = project.data;
+      const href = `/projects/${project.id}`;
+      const wide = glance ? WIDE.has(glance.kind) : false;
+      const flipped = !wide && beside++ % 2 === 1;
+      return (
+        <li class:list={['work-card', { 'is-wide': wide, 'is-flipped': flipped }]} data-glow data-reveal>
+          <div class="work-card-copy">
+            <div class="work-card-id">
+              <span class="unit-status"><span class={`light light-${signal}`} aria-hidden="true"></span><span>{SIGNAL_LABEL[signal]}</span>{state && <span class="unit-state">{state}</span>}</span>
+              <h2 class="work-card-title"><a href={href} data-track={`case-study-${project.id}`}>{title}</a></h2>
+              {kind && <p class="unit-kind">{kind}</p>}
+            </div>
+            <div class="work-card-story">
+              <p class="work-card-summary">{summary}</p>
+              {role && <p class="work-card-owner"><span class="case-role-label">Who did what</span>{role}</p>}
+              <div class="card-actions">
+                <a class="button button-small" href={href} data-track={`case-study-${project.id}`}>Read the study</a>
+              </div>
+            </div>
+          </div>
+          {glance && <Glance glance={glance} class="work-card-figure" />}
+        </li>
+      );
+    })}
+  </ul>
 </Layout>

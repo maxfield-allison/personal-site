@@ -1,77 +1,91 @@
 ---
 title: Vacancyd
-summary: I had AI services that needed more compute and a powerful GPU already sitting in my workstation. Vacancyd makes the spare capacity available while keeping the owner in control.
-license: https://www.apache.org/licenses/LICENSE-2.0
-kind: independent software
-problem: AI services needed compute while an existing workstation had spare capacity its owner still needed to control.
-outcome: Released a resource-admission service with owner controls, configurable reclaim behavior and documented Windows and Linux support.
-role: Product policy, architecture decisions and releases; AI-assisted implementation
+summary: Lets an inference service borrow capacity while checking the computer owner's policy and available resources. When lending isn't allowed, the caller gets a refusal it can handle.
+lead: I wanted other machines to borrow my workstation's spare GPU capacity while I was away. Vacancyd checks my policy and what's free. If a request can't run, it tells the caller why.
+description: Why Vacancyd separates owner permission from resource capacity, how admission and reclaim work and what Maxfield Allison tested on his workstation.
+eyebrow: Resource admission · Open source
+kind: Resource admission
+role: I designed the policy and architecture, directed agent implementation, and tested owner presence, lock/unlock and upgrades on my workstation.
+studyRole: I defined the problem, owner policy and architecture, directed agents implementing code, tests and documentation, and approve releases. I installed and used it on my workstation, including owner lock/unlock and upgrade behavior.
 stack:
-  - Rust
-  - Windows services
-  - Linux
-  - TypeScript / Tauri
-  - Containers
+- Admission service
+- Owner console
+- Dedicated inference backend
+- Windows and Linux delivery
 links:
-  - label: Product
-    url: https://vacancyd.com
-  - label: GitHub
-    url: https://github.com/maxfield-allison/vacancyd
-  - label: Documentation
-    url: https://docs.vacancyd.com
+- label: Product
+  url: https://vacancyd.com
+- label: GitHub
+  url: https://github.com/maxfield-allison/vacancyd
+- label: Documentation
+  url: https://docs.vacancyd.com
+- label: Get v1.0.0
+  url: https://github.com/maxfield-allison/vacancyd/releases/tag/v1.0.0
+  secondary: true
+- label: Source reference
+  url: /images/projects/vacancyd-console-example.jpg
+  secondary: true
+license: https://www.apache.org/licenses/LICENSE-2.0
+signal: live
+state: Released · v1.0.0
+glance:
+  kind: gate
+  caption: Each request passes through owner-policy and resource checks before reaching a dedicated inference backend; refusals return a reason and retry guidance.
+  tracks:
+  - steps:
+    - title: AI services
+      lines:
+      - Ask to borrow compute
+    - title: Vacancyd
+      lines:
+      - Does the owner's policy allow it?
+      - Is there GPU memory, system memory and CPU?
+      key: true
+    - title: The answer
+      lines:
+      - Admitted to the workstation's GPU
+      - 503 with a reason and Retry-After
+  facts:
+  - value: '2'
+    label: questions per request, permission and capacity
+  - value: '3'
+    label: ways to return control to the owner
+problem: I had AI workloads in the lab and a powerful workstation GPU that was sometimes available. Borrowing it made sense, but the workstation still belonged to the person using it. Free memory alone couldn't tell a service whether it should start work, or what should happen when the owner returned.
+outcome: Vacancyd makes borrowing an explicit admission decision, with owner controls and a refusal callers can handle. It provides released Windows and Linux routes while keeping fallback, reclaim behavior and network placement part of the design. The result is conditional access to spare capacity, with the local user's authority represented in the request path.
 featured: true
-order: 8
+order: 3
 date: 2026-10-27
 draft: false
 ---
 
-## I already had the GPU
+## Problem
 
-I was spinning up AI and machine-learning services on my Talos Kubernetes cluster and looking at another GPU for one of the nodes. Shopping for a 3090 was getting increasingly depressing as the weeks went by.
+I had AI workloads in the lab and a powerful workstation GPU that was sometimes available. Borrowing it made sense, but the workstation still belonged to the person using it. Free memory alone couldn't tell a service whether it should start work, or what should happen when the owner returned.
 
-Eventually it clicked: I had a powerful GPU right in front of me. I wasn't using all of it all the time, even when I was sitting at the workstation. It could help with the services elsewhere in the lab. I wanted that spare capacity without turning my workstation into a hypervisor or another cluster node. The desktop still had its own job to do. I thought of it as spare room: let other services use what's available, with the owner deciding when they can use it. That became Vacancyd.
+## Two conditions before work starts
 
-## Permission and capacity are different questions
+Vacancyd sits in front of a dedicated inference service. It checks owner policy alongside GPU memory, system memory and CPU capacity. Those conditions are separate: a computer can have room for a request while its owner has decided it shouldn't lend anything.
 
-An idle timer alone couldn't tell me whether the machine had room to lend. Being logged in doesn't mean I'm using the GPU, and locking the screen doesn't create more GPU memory. Watching a movie, playing a game and working at the desk also put different demands on the machine.
+When admission is refused, the caller receives HTTP 503 with a reason and Retry-After. The caller needs another backend or a way to wait. Borrowed capacity remains conditional, so it can't be treated as guaranteed service capacity just because the gate was open earlier.
 
-Those differences shaped the policy. Vacancyd sits in front of a dedicated inference server and decides whether to admit new work. It checks owner policy and the resources a request needs: GPU memory, system memory and CPU. When it cannot accept the request, it returns HTTP 503 with a reason and Retry-After, giving the caller a way to choose another backend.
+On Windows, Vacancyd distinguishes the owner's GPU activity from the borrowed work. Otherwise inference could trigger the condition that causes the tool to refuse its own traffic. The owner console shows capacity and status and offers a way to pause lending.
 
-That makes the workstation an optional source of capacity. The rest of the system needs somewhere else to send work when the owner wants the machine back.
+## Decide what return means
 
-## Borrowed work must not veto itself
+Stopping new admissions doesn't answer what should happen to work already running. The default reclaim policy gives it a limited completion window. Immediate cancellation and unbounded completion are alternatives, each with different consequences for the owner and borrower.
 
-One of the early problems showed why a simple GPU-utilization threshold wasn't enough. Inference consumes the GPU. If every increase in utilization looks like owner activity, a borrowed job can trigger the very rule that refuses borrowing.
+A disconnected client also doesn't prove that computation has stopped or GPU memory has been released. That distinction needs to stay visible in documentation and testing. The policy is only useful if the backend's behavior is understood well enough to support it.
 
-On Windows, Vacancyd distinguishes the owner's GPU activity from borrowed work. I still wanted it to lend while I was working if there was room.
+I tested the tool on my workstation, including lock/unlock and upgrade behavior. Agents implemented the service and supporting work under my direction. My responsibility includes choosing the policy and checking the experience of the person whose machine is being borrowed.
 
-The owner console shows available capacity, explains why it won't accept borrowed work, and lets the owner pause lending.
+## Keep the gate in the actual path
 
-<figure>
-  <a href="/images/projects/vacancyd-console-example.jpg" aria-label="Open the full-size Vacancyd console example">
-    <img src="/images/projects/vacancyd-console-example.jpg" alt="Vacancyd's owner console showing resource capacity and lending status with example data." width="1440" height="760" loading="lazy" decoding="async" />
-  </a>
-  <figcaption>The console frontend with example data, not measurements from my workstation. <a href="/images/projects/vacancyd-console-example.jpg">Open the full-size console example.</a></figcaption>
-</figure>
+Borrowers mustn't be able to bypass Vacancyd and reach the dedicated inference server directly. Release v1.0.0 has no built-in TLS. Those are deployment constraints, not details to leave until after an installation is exposed.
 
-## Returning control needs a policy too
+The documented release supports Windows x86-64 and Linux x86-64 routes, including signed Windows delivery, Linux packages, containers and an owner console. Linux ARM64 is preview; macOS is unsupported. Linux activity detection is narrower than Windows.
 
-Deciding to stop admitting work is only part of the problem. A request may already be running when the owner returns.
+Documented backends include Ollama, ComfyUI, Chatterbox TTS, llama.cpp and OpenAI-compatible servers. Their capabilities differ, so an adapter name doesn't establish identical behavior across them.
 
-I wanted the default to give running work a limited time to finish, with options to cancel immediately or let it finish without a time limit. The distinction matters because closing a connection does not prove the inference server stopped computing or released its memory.
+## Outcome
 
-The deployment matters too. Requests sent directly to the inference server bypass the gate. The inference server needs to be dedicated to borrowing, and borrowers must not be able to reach it directly.
-
-## Prototype quickly, then make it a product
-
-I owned the problem definition, policy decisions and releases, and directed AI agents for implementation, tests and documentation. I installed and used the service on my workstation, including lock/unlock behavior, upgrades and owner controls.
-
-The architecture separates resource probes, presence signals and upstream adapters so supporting another workload doesn't require replacing the whole service. The public release covers documented routes for Ollama, ComfyUI, Chatterbox TTS, llama.cpp and OpenAI-compatible servers; it does not assume every server implements every route in the same way.
-
-AI makes it possible for me to prove an idea quickly. Then I can work through the policy, failure cases and interfaces that make it a product I can keep developing.
-
-## What shipped
-
-[Vacancyd 1.0.0](https://github.com/maxfield-allison/vacancyd/releases/tag/v1.0.0) is published under Apache-2.0 with signed Windows delivery, Linux packages, container images and an owner console. Windows x86-64 and Linux x86-64 are supported; Linux ARM64 is a preview and macOS is not supported. Linux's activity detection is narrower than Windows', and there is no built-in TLS.
-
-Other services can use the workstation's spare capacity, and I can keep using it as my workstation. The app handles when that sharing is allowed.
+Vacancyd makes borrowing an explicit admission decision, with owner controls and a refusal callers can handle. It provides released Windows and Linux routes while keeping fallback, reclaim behavior and network placement part of the design. The result is conditional access to spare capacity, with the local user's authority represented in the request path.

@@ -1,29 +1,34 @@
 ---
+import SiteSwitch from './SiteSwitch.astro';
+
 const pathname = Astro.url.pathname.replace(/\.html$/, '');
+// Writing lives on probablyfine.dev and is reached through the site switch
+// above the masthead, so every link here stays on this site.
 const links = [
   { href: '/about', label: 'About' },
   { href: '/projects', label: 'Work' },
   { href: '/uses', label: 'Uses' },
-  { href: 'https://probablyfine.dev/blog?utm_source=maxfieldallison&utm_medium=site&utm_campaign=navigation', label: 'Writing', external: true },
-  { href: '/resume', label: 'Resume', umami: 'nav-resume' },
 ];
 const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 ---
 
+<SiteSwitch />
 <header class="site-header">
-  <nav aria-label="Primary" class="page-shell site-nav">
-    <a href="/" class="site-name" aria-current={pathname === '/' ? 'page' : undefined}>Maxfield Allison<span aria-hidden="true">.</span></a>
+  <nav aria-label="Primary" class="wrap site-nav">
+    <a href="/" class="site-name" aria-current={pathname === '/' ? 'page' : undefined}>Maxfield Allison</a>
     <div class="desktop-links">
       {links.map((link) => (
-        <a href={link.href} aria-current={!link.external && current(link.href) ? 'page' : undefined} data-umami-event={link.external ? 'outbound-probablyfine' : undefined} data-track={link.umami}>{link.label}</a>
+        <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
     </div>
+    <a href="/resume" class="button button-small nav-action" aria-current={current('/resume') ? 'page' : undefined} data-track="nav-resume">Résumé</a>
     <details class="mobile-nav">
       <summary data-umami-event="nav-menu">Menu</summary>
       <div class="mobile-links">
         {links.map((link) => (
-          <a href={link.href} aria-current={!link.external && current(link.href) ? 'page' : undefined} data-umami-event={link.external ? 'outbound-probablyfine' : undefined} data-track={link.umami}>{link.label}</a>
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
         ))}
+        <a href="/resume" aria-current={current('/resume') ? 'page' : undefined} data-track="nav-resume">Résumé</a>
       </div>
     </details>
   </nav>

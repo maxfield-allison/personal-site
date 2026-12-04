@@ -8,17 +8,62 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    // The case study's own opening line, when it reads differently from the
+    // card summary, and the description search results and shares show.
+    lead: z.string().optional(),
+    description: z.string().optional(),
+    // The kicker above the study's title. Falls back to `kind`.
+    eyebrow: z.string().optional(),
+    // Who did what. `role` is the short form on cards and exhibits; the study
+    // may say more under its title, before the illustration.
     role: z.string().optional(),
+    studyRole: z.string().optional(),
     // A project license is independent of the portfolio site's code license.
     license: z.string().url().optional(),
-    // Short lowercase classifier shown in the case-study kicker, e.g.
-    // "open source". Sits next to the folio: "case study no. 1 · open source".
+    // Short classifier shown on cards and exhibits, e.g. "DNS reconciliation".
     kind: z.string().optional(),
+    // Where the work stands, shown as a labelled status light wherever the
+    // project appears. `state` is the short plain-words detail beside it.
+    signal: z.enum(['live', 'done', 'testing']).default('done'),
+    state: z.string().optional(),
+    // The study's status detail when it says more than the card does.
+    studyState: z.string().optional(),
+    // The at-a-glance figure: the case study's point as a small diagram, so a
+    // reader gets it without opening the page. `flow` and `timeline` read left
+    // to right, `layers` top to bottom, and `before-after` is two tracks.
+    glance: z
+      .object({
+        kind: z.enum(['fan', 'gate', 'pages', 'flow', 'before-after', 'timeline', 'layers']),
+        caption: z.string(),
+        tracks: z.array(
+          z.object({
+            name: z.string().optional(),
+            steps: z.array(
+              z.object({
+                when: z.string().optional(),
+                title: z.string(),
+                lines: z.array(z.string()).default([]),
+                key: z.boolean().default(false),
+              }),
+            ),
+          }),
+        ),
+        facts: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      })
+      .optional(),
     stack: z.array(z.string()).default([]),
     problem: z.string().optional(),
     outcome: z.string().optional(),
     links: z
-      .array(z.object({ label: z.string(), url: z.string().url() }))
+      .array(
+        z.object({
+          label: z.string(),
+          // Absolute, or a path under public/ for a file this site hosts.
+          url: z.string().refine((u) => u.startsWith('/') || URL.canParse(u)),
+          // A supporting link, shown as a chip with no host beside it.
+          secondary: z.boolean().default(false),
+        }),
+      )
       .default([]),
     featured: z.boolean().default(false),
     order: z.number().default(999),
