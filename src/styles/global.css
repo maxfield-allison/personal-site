@@ -807,6 +807,14 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 .study-facts > div { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 16px 0; border-top: 1px solid var(--color-line); }
 .study-facts dt { font: 500 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-dim); }
 .study-facts dd { margin: 0; font-size: 15px; line-height: 1.55; }
+/* Releases: one ruled row per version, newest first. */
+.release-list { list-style: none; margin: 0; padding: 0; }
+.release-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 36px; padding: 4px 0; border-top: 1px solid var(--color-line); font: 400 13px var(--font-mono); }
+.release-list li:first-child { border-top: 0; }
+.release-list a { color: var(--color-ink); text-decoration: none; }
+.release-list a:hover, .release-list a:focus-visible { text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 3px; }
+.release-list time { color: var(--color-ink-dim); }
+.release-list .badge { margin-left: auto; min-height: 24px; padding: 1px 9px; font-size: 11px; }
 .glance.study-figure { margin-top: 40px; }
 .study-film { margin-top: 32px; border: 1px solid var(--color-line); border-radius: 6px; overflow: hidden; }
 /* The body of a case study. On a wide screen the facts and a list of the

@@ -9,6 +9,7 @@ import VacancydFilm from '../../components/films/VacancydFilm.astro';
 import DnsweaverFilm from '../../components/films/DnsweaverFilm.astro';
 import Icon from '../../components/Icon.astro';
 import { SIGNAL_LABEL } from '../../data/signals';
+import releaseData from '../../data/releases.json';
 import ProseStyles from '../../components/ProseStyles.astro';
 
 // Short product films, shared with probablyfine.dev/software: what the product
@@ -37,6 +38,11 @@ const { Content, headings } = await render(project);
 const Film = films[project.id];
 // The sections listed beside the text on a wide screen.
 const sections = headings.filter((h) => h.depth === 2);
+
+// Committed by `pnpm releases:refresh`, so the build never asks GitHub. A project
+// with no entry shows no timeline.
+const releases: { version: string; date: string; url: string }[] = (releaseData as Record<string, { version: string; date: string; url: string }[]>)[project.id] ?? [];
+const fmtDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const site = Astro.site ?? 'https://maxfieldallison.com';
 const pageUrl = new URL(`/projects/${project.id}`, site).href;
@@ -115,6 +121,22 @@ const softwareLd = repoLink
                     {!l.secondary && /github\.com/i.test(l.url) && <Icon name="github" size={14} />}{l.label}{!l.secondary && <> <span class="button-host">{new URL(l.url).hostname}</span></>}
                   </a>
                 ))}
+              </dd>
+            </div>
+          )}
+          {releases.length > 0 && (
+            <div>
+              <dt>Releases</dt>
+              <dd>
+                <ol class="release-list">
+                  {releases.map((r, i) => (
+                    <li>
+                      <a href={r.url} rel="noopener">{r.version}</a>
+                      <time datetime={r.date}>{fmtDate(r.date)}</time>
+                      {i === 0 && <span class="badge">Latest</span>}
+                    </li>
+                  ))}
+                </ol>
               </dd>
             </div>
           )}

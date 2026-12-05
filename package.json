@@ -18,6 +18,7 @@
     "og": "node scripts/gen-page-og.mjs",
     "og:pages": "node scripts/gen-page-og.mjs",
     "resume": "node scripts/gen-resume.mjs",
+    "releases:refresh": "node scripts/fetch-releases.mjs",
     "check": "astro check",
     "check:og": "node scripts/check-og.mjs",
     "check:headers": "node scripts/shared/headers.mjs --check",
