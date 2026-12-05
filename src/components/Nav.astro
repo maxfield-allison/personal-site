@@ -21,7 +21,24 @@ const current = (href: string) => pathname === href || pathname.startsWith(`${hr
         <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
     </div>
-    <a href="/resume" class="button button-small nav-action" aria-current={current('/resume') ? 'page' : undefined} data-track="nav-resume">Résumé</a>
+    <div class="nav-end">
+      {/* Command palette. Hidden until /js/palette.js reveals it, so a page
+          without script shows no control that cannot work. */}
+      <button
+        type="button"
+        class="palette-trigger"
+        data-palette-open
+        hidden
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
+        aria-label="Jump to a page or action"
+      >
+        <svg class="palette-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <span class="palette-label">Jump to</span>
+        <kbd class="palette-kbd" data-palette-hint>Ctrl K</kbd>
+      </button>
+      <a href="/resume" class="button button-small nav-action" aria-current={current('/resume') ? 'page' : undefined} data-track="nav-resume">Résumé</a>
+    </div>
     <details class="mobile-nav">
       <summary data-umami-event="nav-menu">Menu</summary>
       <div class="mobile-links">

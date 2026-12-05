@@ -1258,3 +1258,59 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 /* "Pause all motion" (the .response-still class) also shows everything. */
 .response-still [data-reveal], .response-still [data-reveal] > *, .response-still [data-reveal-item], .response-still [data-reveal]::before { opacity: 1 !important; transform: none !important; }
 .response-still .atmosphere::before, .response-still .atmosphere::after, .response-still .fog, .response-still .motes i { animation: none !important; }
+
+/* ---------------------------------------------------------------------------
+   Command palette
+
+   /js/palette.js builds the dialog and the trigger button reveals itself; this
+   is only the look. The panel is a rounded card like the exhibit dialogs, the
+   trigger a quiet pill like the theme selector. The active row is marked by a
+   raised fill and an accent bar, so it reads without colour.
+   --------------------------------------------------------------------------- */
+.nav-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.mobile-nav { margin-left: 0; }
+@media (min-width: 64rem) { .nav-end { margin-left: 0; } }
+.palette-trigger { display: inline-flex; flex: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; white-space: nowrap; border: 1px solid var(--color-line); border-radius: 999px; background: transparent; color: var(--color-ink-dim); font: 600 13px/1 var(--font-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.palette-trigger[hidden] { display: none; }
+.palette-trigger:hover { border-color: var(--color-ink); color: var(--color-ink); }
+.palette-kbd { padding: 4px 7px; border: 1px solid var(--color-line); border-radius: 6px; font: 400 12px/1 var(--font-mono); color: var(--color-ink-dim); }
+@media (max-width: 40rem), (pointer: coarse) { .palette-kbd { display: none; } }
+@media (max-width: 40rem) { .site-nav { gap: 12px; } .palette-trigger { padding: 0 14px; } }
+/* On the narrowest phones the name, this button and the menu cannot share a row
+   with a text label, so the button keeps its accessible name and shows a lens. */
+.palette-icon { display: none; }
+@media (max-width: 23.5rem) {
+  .palette-trigger { width: 44px; justify-content: center; padding: 0; }
+  .palette-icon { display: block; }
+  .palette-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+.palette { width: min(640px, calc(100vw - 32px)); max-width: none; max-height: none; margin: min(14vh, 140px) auto auto; padding: 0; border: 0; background: transparent; color: var(--color-ink); overflow: visible; }
+.palette::backdrop { background: color-mix(in srgb, var(--color-base) 72%, transparent); backdrop-filter: blur(6px); }
+.palette-panel { display: flex; flex-direction: column; max-height: min(560px, calc(100dvh - 2 * min(14vh, 140px))); border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); overflow: hidden; }
+.palette-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 20px; border-bottom: 1px solid var(--color-line); font: 500 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-dim); }
+.palette-close { min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--color-ink-dim); font: 600 13px var(--font-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.palette-close:hover { border-color: var(--color-line); color: var(--color-ink); }
+.palette-input { width: 100%; min-height: 56px; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: var(--color-surface); color: var(--color-ink); font: 500 17px var(--font-sans); }
+.palette-input::placeholder { color: var(--color-ink-dim); }
+.palette-input:focus-visible { outline-offset: -4px; border-radius: 0; }
+.palette-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+.palette-list[hidden], .palette-empty[hidden] { display: none; }
+.palette-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 14px; border-radius: 10px; color: var(--color-ink); font: 500 16px/1.35 var(--font-sans); text-decoration: none !important; cursor: pointer; }
+.palette-row[aria-selected='true'] { background: var(--color-base); box-shadow: inset 3px 0 0 var(--color-accent); }
+.palette-title { min-width: 0; overflow-wrap: anywhere; }
+.palette-hit { background: none; color: inherit; font-weight: 750; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.palette-kind { flex: none; font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.palette-empty { margin: 0; padding: 24px 20px; color: var(--color-ink-dim); font: 400 15px/1.5 var(--font-sans); }
+.palette-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 8px 20px; border-top: 1px solid var(--color-line); font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.palette-foot p { margin: 0; }
+@media (max-width: 40rem), (pointer: coarse) { .palette-keys { display: none; } }
+@media (max-width: 40rem) { .palette { margin-top: 12px; width: calc(100vw - 24px); } .palette-panel { max-height: calc(100dvh - 24px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] .palette-panel { animation: palette-in .22s var(--ease-settle); }
+  .palette[open]::backdrop { animation: palette-fade .2s ease-out; }
+}
+@keyframes palette-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes palette-fade { from { opacity: 0; } }
+@media (forced-colors: active) { .palette-row[aria-selected='true'] { outline: 2px solid Highlight; } }
+@media print { .palette, .palette-trigger { display: none !important; } }

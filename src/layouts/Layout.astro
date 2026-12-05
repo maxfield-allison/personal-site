@@ -128,6 +128,7 @@ const personLd = {
     <meta name="twitter:image" content={ogImage.href} />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     <ClientRouter />
+    <script is:inline defer src="/js/palette.js"></script>
     {/* Self-hosted, privacy-friendly analytics (Umami on the homelab cluster).
         Served first-party from /pf-insights/* (CF Worker forwards to the K8s
         origin, Traefik proxies to Umami) so ad-blockers don't drop it as a

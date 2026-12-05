@@ -21,6 +21,7 @@
     "check": "astro check",
     "check:og": "node scripts/check-og.mjs",
     "check:headers": "node scripts/shared/headers.mjs --check",
+    "check:palette": "node scripts/check-palette.mjs",
     "check:tracking": "node scripts/check-tracking.mjs",
     "shared:check": "node scripts/shared/sync-shared.mjs --check --source"
   },
