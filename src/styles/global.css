@@ -210,8 +210,8 @@
    Themes
 
    Dark grey is the default with or without JavaScript. /js/theme.js applies a
-   saved choice to <html data-theme> before first paint; the footer control
-   sets it. OLED is true black for OLED screens; Light keeps the green accent
+   saved choice to <html data-theme> before first paint; the selector beside
+   the site switch sets it. OLED is true black for OLED screens; Light keeps the green accent
    at a darker step for contrast; Twilight is a dusk palette with a lantern
    accent, rounder corners and a springier settle.
    --------------------------------------------------------------------------- */
