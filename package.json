@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "node scripts/copy-fonts.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/shared/headers.mjs --check && node scripts/check-tracking.mjs && node scripts/copy-fonts.mjs && node scripts/gen-page-og.mjs",
+    "prebuild": "node scripts/shared/headers.mjs --check && node scripts/check-tracking.mjs && node scripts/copy-fonts.mjs && node scripts/check-og.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -19,6 +19,7 @@
     "og:pages": "node scripts/gen-page-og.mjs",
     "resume": "node scripts/gen-resume.mjs",
     "check": "astro check",
+    "check:og": "node scripts/check-og.mjs",
     "check:headers": "node scripts/shared/headers.mjs --check",
     "check:tracking": "node scripts/check-tracking.mjs",
     "shared:check": "node scripts/shared/sync-shared.mjs --check --source"
