@@ -1,15 +1,20 @@
-// Theme choice: Dark (default), OLED (true black), Light or Whimsical (dusk). Loaded as a
+// Theme choice: Dark (default), OLED (true black), Light or Twilight (dusk). Loaded as a
 // blocking script in <head> so a saved choice applies before first paint;
 // the site's CSP allows only same-origin scripts, so this cannot be inline.
 // The choice is a display setting kept in this browser only; nothing is sent.
 (function () {
   var KEY = 'mfa-theme';
   // One list: each theme's value and the name the selector shows.
-  var NAMES = { dark: 'Dark', oled: 'OLED', light: 'Light', whimsical: 'Whimsical' };
+  var NAMES = { dark: 'Dark', oled: 'OLED', light: 'Light', twilight: 'Twilight' };
   var THEMES = Object.keys(NAMES);
   function saved() {
     try {
       var t = localStorage.getItem(KEY);
+      // The Twilight theme was first called "whimsical". Carry a saved choice over.
+      if (t === 'whimsical') {
+        t = 'twilight';
+        localStorage.setItem(KEY, t);
+      }
       return THEMES.indexOf(t) >= 0 ? t : 'dark';
     } catch (e) {
       // Storage blocked (privacy mode or policy): fall back to the default.
