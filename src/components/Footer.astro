@@ -74,5 +74,9 @@ const year = new Date().getFullYear();
       Self-hosted on a personal Kubernetes cluster with a Cloudflare Pages
       failover mirror.
     </p>
+    {/* Which copy served this page, filled in by /js/served-from.js from
+        /served.json. Hidden until it has an answer, so with scripts off, or
+        when the request fails, the footer shows no line at all. */}
+    <p class="font-mono text-[11px] text-[var(--color-ink-dim)]" data-served-from hidden></p>
   </div>
 </footer>

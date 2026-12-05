@@ -145,6 +145,8 @@ const personLd = {
     {/* Entrance reveals, the pointer glow and the occasional status-light
         flicker. Everything it drives is optional: see the file header. */}
     <script is:inline defer src="/js/motion.js"></script>
+    {/* Fills the footer's "served from" line; same-origin, so no CSP change. */}
+    <script is:inline defer src="/js/served-from.js"></script>
   </head>
   <body class="min-h-screen flex flex-col">
     {bare ? (
