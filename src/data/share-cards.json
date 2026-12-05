@@ -1,19 +1,22 @@
 {
   "404": {
     "title": "Maxfield Allison",
-    "subtitle": "Page not found"
+    "subtitle": "Page not found",
+    "footer": "404"
   },
   "about": {
     "title": "About Maxfield Allison",
-    "subtitle": "Building software, running systems and teaching."
+    "subtitle": "Building software, running systems and teaching.",
+    "footer": "About Max"
   },
   "dnsweaver": {
     "title": "dnsweaver",
     "subtitle": "DNS that follows the services"
   },
   "home": {
-    "title": "I build software I want to use.",
-    "subtitle": "Software design, systems around AI agents, and teaching."
+    "title": "I build software\nI want to use.",
+    "subtitle": "Software design, systems around AI agents,\nand teaching.",
+    "footer": "Maxfield Allison"
   },
   "homelab": {
     "title": "Homelab",
@@ -21,7 +24,8 @@
   },
   "notes": {
     "title": "Maxfield Allison",
-    "subtitle": "Notes"
+    "subtitle": "Notes",
+    "footer": "From the Lab"
   },
   "opnsense-frr": {
     "title": "OPNsense FRR",
@@ -33,11 +37,13 @@
   },
   "projects": {
     "title": "Maxfield Allison",
-    "subtitle": "Work with a reason behind it."
+    "subtitle": "Work with a reason behind it.",
+    "footer": "Projects"
   },
   "resume": {
     "title": "Maxfield Allison",
-    "subtitle": "Résumé"
+    "subtitle": "Résumé",
+    "footer": "Résumé"
   },
   "test-environment": {
     "title": "Enterprise test environment",
@@ -45,7 +51,8 @@
   },
   "uses": {
     "title": "Maxfield Allison",
-    "subtitle": "What I use, and why"
+    "subtitle": "What I use, and why",
+    "footer": "Uses"
   },
   "vacancyd": {
     "title": "Vacancyd",
