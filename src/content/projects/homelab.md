@@ -69,9 +69,17 @@ A lab gives me somewhere to use systems long enough to find their awkward parts.
 
 On December 3, 2026, the lab had 6 Proxmox nodes and 10 Talos Kubernetes nodes, including 3 control-plane nodes. They share Ceph storage. The Proxmox hosts had 72 physical cores, 144 threads and 672 GB of installed memory.
 
+<!-- figure:closet -->
+
 OpenTofu provisions virtual machines and LXC containers. Ansible configures hosts and services. Argo CD applies Kubernetes configuration from git. Keeping those jobs distinct helps me decide where a change belongs and where to look when the intended configuration and the running system disagree.
 
 Cilium provides Kubernetes networking and BGP service advertisement, with Traefik for ingress. Technitium handles internal DNS and Cloudflare public DNS. Prometheus, Grafana and Alertmanager help me observe behavior; they don't remove the need to inspect the affected service.
+
+## How the lab grew
+
+Years and machine counts, from the first desktops to the December 2026 inventory:
+
+<!-- figure:hardware-timeline -->
 
 ## Move a workload before retiring its old home
 

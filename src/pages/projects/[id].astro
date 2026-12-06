@@ -4,6 +4,8 @@ import Layout from '../../layouts/Layout.astro';
 import { ogCard } from '../../lib/og';
 import ReadTracker from '../../components/ReadTracker.astro';
 import Glance from '../../components/Glance.astro';
+import HomelabCloset from '../../components/HomelabCloset.astro';
+import HardwareTimeline from '../../components/HardwareTimeline.astro';
 import PlateFoldFilm from '../../components/films/PlateFoldFilm.astro';
 import VacancydFilm from '../../components/films/VacancydFilm.astro';
 import DnsweaverFilm from '../../components/films/DnsweaverFilm.astro';
@@ -15,6 +17,10 @@ import ProseStyles from '../../components/ProseStyles.astro';
 // Short product films, shared with probablyfine.dev/software: what the product
 // does, in eighteen seconds of HTML and CSS.
 const films: Record<string, typeof PlateFoldFilm> = { platefold: PlateFoldFilm, vacancyd: VacancydFilm, dnsweaver: DnsweaverFilm };
+
+// Figures a study can place between two of its paragraphs with a line of
+// `<!-- figure:NAME -->` in its Markdown.
+const figures: Record<string, typeof HomelabCloset> = { closet: HomelabCloset, 'hardware-timeline': HardwareTimeline };
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -36,6 +42,17 @@ const state = project.data.studyState ?? project.data.state;
 const { Content, headings } = await render(project);
 // No film for this project renders nothing.
 const Film = films[project.id];
+// A study with figure markers renders its HTML in pieces with the figures
+// between them; one without renders as a single block. An unknown figure name
+// fails the build instead of silently dropping the figure.
+const pieces = (project.rendered?.html ?? '').split(/<!--\s*figure:([a-z-]+)\s*-->/);
+const segments: { html: string; Figure?: typeof HomelabCloset }[] = pieces.map((piece, i) => {
+  if (i % 2 === 0) return { html: piece };
+  const Figure = figures[piece];
+  if (!Figure) throw new Error(`${project.id}: unknown figure "${piece}"`);
+  return { html: '', Figure };
+});
+const hasFigures = pieces.length > 1;
 // The sections listed beside the text on a wide screen.
 const sections = headings.filter((h) => h.depth === 2);
 
@@ -152,7 +169,9 @@ const softwareLd = repoLink
       </aside>
       <div class="article-reader">
         <div data-reading-content class="prose-content">
-          <Content />
+          {hasFigures
+            ? segments.map(({ Figure, html }) => (Figure ? <Figure /> : <Fragment set:html={html} />))
+            : <Content />}
         </div>
       </div>
     </div>

@@ -23,8 +23,7 @@ const PAGES: Record<string, Omit<Item, 'u'>> = {
 };
 
 // Routes the page tree really contains: .astro files without a dynamic
-// segment, minus the 404 page and the unlinked /prototypes pages. Dynamic routes
-// come from the collections below.
+// segment, minus the 404 page. Dynamic routes come from the collections below.
 function builtRoutes(): string[] {
   const root = join(process.cwd(), 'src/pages');
   const found: string[] = [];
@@ -34,7 +33,7 @@ function builtRoutes(): string[] {
       if (entry.isDirectory()) walk(path);
       else if (entry.name.endsWith('.astro') && !path.includes('[')) {
         const route = '/' + relative(root, path).replace(/\.astro$/, '').replace(/(^|\/)index$/, '');
-        if (route !== '/404' && !route.startsWith('/prototypes/')) found.push(route.replace(/\/$/, '') || '/');
+        if (route !== '/404') found.push(route.replace(/\/$/, '') || '/');
       }
     }
   };

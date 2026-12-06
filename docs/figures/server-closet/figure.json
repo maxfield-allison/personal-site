@@ -1,6 +1,6 @@
 {
   "title": "Server closet",
-  "brief": "Isometric cutaway of a small server closet with one rack (firewall pair, switch, compute nodes, storage), cable runs and three named states: normal, backup window, failover. A stand-in for rack photographs on a portfolio page. No readable labels, hostnames or addresses.",
+  "brief": "Isometric cutaway of a small server closet with one rack (switch, compute nodes, storage), cable runs and three named states: normal, backup window, failover. The firewall is a virtual machine, drawn as a badge on one compute node; failover moves the badge to a second node. A stand-in for rack photographs on a portfolio page. No readable labels, hostnames or addresses.",
   "sources": [],
   "inspired_by": [],
   "fidelity": "Illustrative. Shows unit types only, not the real hardware, counts or layout. Lights, activity levels and the failover are invented to show the three states.",

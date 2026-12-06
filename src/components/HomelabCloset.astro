@@ -1,0 +1,120 @@
+---
+// An isometric drawing of the homelab's server closet, placed in the homelab
+// case study (see [id].astro). It stands in for rack photographs.
+//
+// The three states are radio buttons and CSS, so the switcher needs no script
+// and the first paint shows the normal state. The drawings are exported from
+// docs/figures/server-closet (dark and light sets); the figure shows unit
+// types, not the real hardware, so it carries no labels, counts or addresses.
+// The firewall is a virtual machine, so it is a badge on a compute node and a
+// failover moves the badge to a second node.
+import normalDark from '../assets/homelab/closet/normal.dark.svg';
+import normalLight from '../assets/homelab/closet/normal.light.svg';
+import backupDark from '../assets/homelab/closet/backup-window.dark.svg';
+import backupLight from '../assets/homelab/closet/backup-window.light.svg';
+import failoverDark from '../assets/homelab/closet/failover.dark.svg';
+import failoverLight from '../assets/homelab/closet/failover.light.svg';
+
+const states = [
+  {
+    id: 'normal',
+    label: 'Normal',
+    dark: normalDark,
+    light: normalLight,
+    alt: 'Cutaway of a server closet with one rack. Every light is green. A brick-wall badge on one compute node marks where the firewall runs, and a dashed outline on the node below marks where it can move.',
+    text: 'Every light is green. The firewall runs on one compute node, shown as a brick-wall badge. A dashed outline marks the node it can move to.',
+  },
+  {
+    id: 'backup-window',
+    label: 'Backup window',
+    dark: backupDark,
+    light: backupLight,
+    alt: 'The same closet at night, with a moon beside the clock. Switch ports and drive bays glow amber, and the cable down to the storage unit is thick, amber and marked with arrows.',
+    text: 'A moon appears beside the clock. More switch ports light up in amber, the cable down to storage thickens and gains arrows, and the drive bays and activity bars fill.',
+  },
+  {
+    id: 'failover',
+    label: 'Failover',
+    dark: failoverDark,
+    light: failoverLight,
+    alt: 'The same closet after a failover. The brick-wall badge now sits on the compute node below, ringed in green, with an arrow pointing down to it. A dashed outline marks the node it left.',
+    text: 'The firewall moves to the second node. An arrow points down to it, the badge lights up with a green ring, and a dashed outline marks the node it left.',
+  },
+];
+---
+
+<figure class="closet">
+  {states.map((state, i) => (
+    <input class="closet-radio" type="radio" name="closet-state" id={`closet-${state.id}`} checked={i === 0} />
+  ))}
+
+  <div class="closet-plate">
+    {states.map((state) => (
+      <div class="closet-pane" data-pane={state.id}>
+        <img data-set="dark" src={state.dark.src} width={state.dark.width} height={state.dark.height} alt={state.alt} loading={state.id === 'normal' ? 'eager' : 'lazy'} decoding="async" />
+        <img data-set="light" src={state.light.src} width={state.light.width} height={state.light.height} alt={state.alt} loading="lazy" decoding="async" />
+      </div>
+    ))}
+  </div>
+
+  <div class="closet-panel">
+    <fieldset class="closet-switch">
+      <legend>State</legend>
+      {states.map((state) => (
+        <label for={`closet-${state.id}`} data-label={state.id}>{state.label}</label>
+      ))}
+    </fieldset>
+    <div class="closet-notes" aria-live="polite">
+      {states.map((state) => <p data-note={state.id}>{state.text}</p>)}
+    </div>
+  </div>
+
+  <figcaption>A drawing, not a photograph. From the top: a switch, four compute nodes and storage. The firewall is software on the nodes. Lights and activity are invented to show each state.</figcaption>
+</figure>
+
+<style>
+  .closet { position: relative; margin: 2rem 0; display: grid; gap: 20px; }
+  .closet-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .closet-plate {
+    max-width: 600px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .closet-pane { display: none; }
+  .closet-pane img { display: block; width: 100%; height: auto; border: 0; }
+  .closet-pane img[data-set='light'] { display: none; }
+  :global(:root[data-theme='light']) .closet-pane img[data-set='dark'] { display: none; }
+  :global(:root[data-theme='light']) .closet-pane img[data-set='light'] { display: block; }
+
+  #closet-normal:checked ~ .closet-plate [data-pane='normal'],
+  #closet-backup-window:checked ~ .closet-plate [data-pane='backup-window'],
+  #closet-failover:checked ~ .closet-plate [data-pane='failover'] { display: block; }
+
+  .closet-panel { display: grid; gap: 14px; max-width: 600px; }
+  .closet-switch { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .closet-switch legend { margin-bottom: 10px; padding: 0; font: 600 12px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-dim); }
+  .closet-switch label {
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 6px 18px;
+    border: 1px solid var(--color-line); border-radius: 999px;
+    background: transparent; color: var(--color-ink);
+    font: 500 14px var(--font-sans); cursor: pointer;
+    transition: border-color .18s, background-color .18s;
+  }
+  .closet-switch label:hover { border-color: var(--color-ink-dim); }
+  #closet-normal:checked ~ .closet-panel label[data-label='normal'],
+  #closet-backup-window:checked ~ .closet-panel label[data-label='backup-window'],
+  #closet-failover:checked ~ .closet-panel label[data-label='failover'] { border-color: var(--color-ink); background: var(--color-surface); }
+  #closet-normal:focus-visible ~ .closet-panel label[data-label='normal'],
+  #closet-backup-window:focus-visible ~ .closet-panel label[data-label='backup-window'],
+  #closet-failover:focus-visible ~ .closet-panel label[data-label='failover'] { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+
+  .closet-notes p { display: none; margin: 0; font-size: 1rem; line-height: 1.6; color: var(--color-ink); }
+  #closet-normal:checked ~ .closet-panel [data-note='normal'],
+  #closet-backup-window:checked ~ .closet-panel [data-note='backup-window'],
+  #closet-failover:checked ~ .closet-panel [data-note='failover'] { display: block; }
+
+  .closet figcaption { margin: 0; max-width: 60ch; }
+</style>

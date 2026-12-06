@@ -1,16 +1,18 @@
 /* Server closet with one rack.
  * Brief: an isometric cutaway of a small home server closet, drawn as a stand-in for rack
- * photographs. Hero state: normal. Must read: (1) the rack's unit types, top to bottom: a firewall
- * pair, a switch, compute nodes, storage; (2) the cable runs: a lane from the switch down to the
- * nodes and storage, and two uplinks from the firewalls to the wall; (3) which state it is in,
- * from light colour and shape alone. Verb: switch between three named states.
+ * photographs. Hero state: normal. Must read: (1) the rack's unit types, top to bottom: a switch,
+ * compute nodes, storage; (2) the cable runs: a lane from the switch down to the nodes and
+ * storage, and one uplink from the switch to the wall; (3) which state it is in, from light
+ * colour and shape alone. The firewall is a virtual machine, not a box: it shows as a brick-wall
+ * badge on one compute node, and failover moves the badge to a second node. Verb: switch between
+ * three named states.
  * Left out on purpose: every text label, hostname, address and brand mark; real counts and model
  * names. The closet shows unit types, not the actual hardware. Illustrative, not photoreal.
  * Colours are the site's own tokens (dark and light sets) with opacity for extra steps. */
 ISO.figure({
   id: 'server-closet',
   title: 'Server closet',
-  description: 'A cutaway of a small server closet with two back walls and one open-frame rack. From the top of the rack down: a pair of firewalls side by side, a network switch with two rows of ports, four compute nodes, and a storage unit with a grid of drive bays. A cable lane runs down the right side of the rack from the switch to the nodes and the storage. Two uplink cables climb from the firewalls, cross the ceiling and reach a globe symbol on the left wall. A clock hangs on the back wall and a small battery backup stands on the floor.',
+  description: 'A cutaway of a small server closet with two back walls and one open-frame rack. From the top of the rack down: a network switch with two rows of ports, four compute nodes, and a storage unit with a grid of drive bays. The firewall is software, not a box: a brick-wall badge sits on one of the top two compute nodes, with a dashed outline on the other. A cable lane runs down the right side of the rack from the switch to the nodes and the storage. One uplink cable climbs from the switch, crosses the ceiling and reaches a globe symbol on the left wall. A clock hangs on the back wall and a small battery backup stands on the floor.',
   hint: 'Press 1 normal, 2 backup window or 3 failover, or use the buttons below.',
   notice: 'Illustrative drawing. Lights, activity levels and the failover are invented to show three states; they are not live data, and the rack is not the real hardware.',
   aspect: 0.9,
@@ -39,6 +41,7 @@ ISO.figure({
     [data-fig="server-closet"] .cab.ok { stroke:var(--accent); stroke-opacity:1; stroke-width:2; }
     [data-fig="server-closet"] .cab.act { stroke:var(--act); stroke-opacity:1; stroke-width:2; }
     [data-fig="server-closet"] .cab.fat { stroke-width:3.4; }
+    [data-fig="server-closet"] .cab.hidden { opacity:0; }
     [data-fig="server-closet"] .cab.off { stroke-dasharray:2 4; stroke-opacity:.65; stroke-width:1.4; }
     [data-fig="server-closet"] .sk { fill:none; stroke:var(--ink); stroke-opacity:.45; stroke-width:1; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
     [data-fig="server-closet"] .sk.dash { stroke-dasharray:3 3; stroke-opacity:.35; }
@@ -53,25 +56,25 @@ ISO.figure({
     [data-fig="server-closet"] .chev.on.act { stroke:var(--act); }
     [data-fig="server-closet"] .halo { fill:none; stroke:var(--accent); stroke-width:1.8; vector-effect:non-scaling-stroke; opacity:0; }
     [data-fig="server-closet"] .halo.on { opacity:1; filter:url(#soft); }
-    [data-fig="server-closet"] .cross { fill:none; stroke:var(--act); stroke-width:2.4; stroke-linecap:round; vector-effect:non-scaling-stroke; opacity:0; }
-    [data-fig="server-closet"] .cross.on { opacity:1; }
+    [data-fig="server-closet"] .badge .pl { fill:none; stroke:var(--ink); stroke-opacity:.6; stroke-width:1; stroke-dasharray:2 1.6; vector-effect:non-scaling-stroke; }
+    [data-fig="server-closet"] .badge .br { stroke:var(--ink); stroke-opacity:.5; stroke-width:.7; stroke-linecap:round; }
+    [data-fig="server-closet"] .badge.hold .pl { fill:var(--accent); stroke:var(--accent); stroke-opacity:1; stroke-dasharray:none; }
+    [data-fig="server-closet"] .badge.hold .br { stroke:var(--body); stroke-opacity:.9; }
     [data-fig="server-closet"] .moon { fill:var(--act); opacity:0; }
     [data-fig="server-closet"] .moon.on { opacity:1; }
     [data-fig="server-closet"] .hand { stroke:var(--ink-hi); stroke-width:1.4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
     [data-fig="server-closet"] .hand.act { stroke:var(--act); }
     [data-fig="server-closet"] .rim { fill:none; stroke:var(--ink); stroke-opacity:.6; stroke-width:1.2; vector-effect:non-scaling-stroke; }
     [data-fig="server-closet"] .rim.act { stroke:var(--act); stroke-opacity:1; }
-    [data-fig="server-closet"] [data-part="fw-a"].down { opacity:.42; }
-    [data-fig="server-closet"] [data-part="fw-a"].down .face { stroke-dasharray:3 2; }
   `,
 
   draw(K, _p, { depthSort }) {
     const { box, path, FRONT, TOP, SIDE } = K;
     const W = 180, D = 104, H = 160;
     // Rack geometry. Units sit between the posts; the rack front faces +y.
-    const RX = 56, RW = 84, RY = 34, RD = 56, RFH = 134;
+    const RX = 56, RW = 84, RY = 34, RD = 56, RFH = 118;
     const UX = 60, UW = 76, UY = 38, UD = 48, UF = UY + UD; // UF: the plane the unit faces are on
-    const Z = { storage: 8, nodes: [43, 56, 69, 82], sw: 98, fw: 114 };
+    const Z = { storage: 8, nodes: [43, 56, 69, 82], sw: 98 };
     const f = n => +n.toFixed(2);
     let s = '';
 
@@ -101,8 +104,6 @@ ISO.figure({
       { box: [UX, UY, Z.storage, UW, UD, 30], svg: storage() },
       ...Z.nodes.map((z, i) => ({ box: [UX, UY, z, UW, UD, 11], svg: node(z, i + 1) })),
       { box: [UX, UY, Z.sw, UW, UD, 11], svg: swtch() },
-      { box: [UX, UY, Z.fw, 36, UD, 14], svg: firewall('a', UX) },
-      { box: [UX + 40, UY, Z.fw, 36, UD, 14], svg: firewall('b', UX + 40) },
     ];
     s += depthSort(units);
 
@@ -128,14 +129,12 @@ ISO.figure({
     s += `<g data-part="lan-storage"><path class="cab" data-cab="storage" d="${path([
       [trunkX, trunkY, zc(Z.nodes[0])], [trunkX, trunkY, 23], [port, UF, 23],
     ])}"/>` + chevs([[trunkX, trunkY, 37, 0, 0, -1], [trunkX, trunkY, 30, 0, 0, -1]], 'lan') + '</g>';
-    // Firewall to switch: one short link per firewall.
-    s += `<g data-part="fw-links"><path class="cab" data-cab="fwa" d="${path([[UX + 8, UF, Z.fw], [UX + 8, UF + 4, Z.fw - 2.5], [UX + 8, UF, Z.sw + 11]])}"/>` +
-      `<path class="cab" data-cab="fwb" d="${path([[UX + 68, UF, Z.fw], [UX + 68, UF + 4, Z.fw - 2.5], [UX + 68, UF, Z.sw + 11]])}"/></g>`;
-    // Uplinks: from each firewall top, up, then along the ceiling to the globe on the left wall.
-    const upA = [[UX + 18, 62, Z.fw + 14], [UX + 18, 62, 140], [0, 62, 140]];
-    const upB = [[UX + 58, 66, Z.fw + 14], [UX + 58, 66, 148], [0, 66, 148]];
-    s += `<g data-part="uplink-a"><path class="cab" data-cab="upa" d="${path(upA)}"/>${chevs([[26, 62, 140, -1, 0, 0], [44, 62, 140, -1, 0, 0]], 'upa')}</g>`;
-    s += `<g data-part="uplink-b"><path class="cab" data-cab="upb" d="${path(upB)}"/>${chevs([[26, 66, 148, -1, 0, 0], [44, 66, 148, -1, 0, 0]], 'upb')}</g>`;
+    // Uplink: from the switch top, up through the open rack, along the ceiling to the globe on the left wall.
+    const up = [[UX + 18, 62, Z.sw + 11], [UX + 18, 62, 140], [0, 62, 140]];
+    s += `<g data-part="uplink"><path class="cab ok" data-cab="up" d="${path(up)}"/>${chevs([[26, 62, 140, -1, 0, 0], [44, 62, 140, -1, 0, 0]], 'up')}</g>`;
+    // Role move: a short arrow on the node faces, from the upper badge down to the lower one.
+    const mx = UX + 51, mz = [Z.nodes[3] + 11 - 9.5, Z.nodes[2] + 11 - 2.6];
+    s += `<g data-part="role-move"><path class="cab" data-cab="mv" d="${path([[mx, UF, mz[0]], [mx, UF, mz[1]]])}"/>${chevs([[mx, UF, mz[1], 0, 0, -1]], 'mv')}</g>`;
     return s;
 
     /* ---- helpers (hoisted) ---- */
@@ -167,8 +166,8 @@ ISO.figure({
     function node(z, i) {
       return `<g data-part="node-${i}">${shell(UX, z, UW, 11)}<g transform="${FRONT(UX, UF, z + 11)}">` +
         [0, 1].map(k => `<rect class="face recess" x="${4 + k * 8}" y="3" width="6" height="5" rx="1"/>`).join('') +
-        [24, 28, 32, 36, 40, 44, 48].map(x => `<line class="detail" x1="${x}" y1="2.5" x2="${x}" y2="8.5"/>`).join('') +
-        lamp(`node-${i}`, 60, 3.2) + `<circle class="detail" cx="68" cy="5.5" r="2.2"/></g></g>`;
+        [24, 28, 32, 36, 40].map(x => `<line class="detail" x1="${x}" y1="2.5" x2="${x}" y2="8.5"/>`).join('') +
+        lamp(`node-${i}`, 62, 3.2) + `<circle class="detail" cx="69.5" cy="5.5" r="2.2"/>` + (i >= 3 ? badge(i) : '') + '</g></g>';
     }
     function swtch() {
       let ports = '';
@@ -190,22 +189,20 @@ ISO.figure({
       for (let b = 0; b < 5; b++) bars += `<rect class="bar" data-bar="${b}" x="${f(64 + b * 2.4)}" y="24" width="1.8" height="2"/>`;
       return `<g data-part="storage">${shell(UX, Z.storage, UW, 30)}<g transform="${FRONT(UX, UF, Z.storage + 30)}">${bays}${bars}</g></g>`;
     }
-    function firewall(id, x0) {
-      // Brick-wall hatch on the left, three ports and a light on the right.
-      const bricks = [0, 1, 2].map(r => `<line class="detail" x1="3" y1="${f(3 + r * 3.4)}" x2="21" y2="${f(3 + r * 3.4)}"/>` +
-        [6 + (r % 2) * 4, 14 + (r % 2) * 4].map(x => `<line class="detail" x1="${x}" y1="${f(3 + r * 3.4)}" x2="${x}" y2="${f(6.4 + r * 3.4)}"/>`).join('')).join('');
-      return `<g data-part="fw-${id}">${shell(x0, Z.fw, 36, 14)}<g transform="${FRONT(x0, UF, Z.fw + 14)}">${bricks}` +
-        [0, 1, 2].map(k => `<rect class="face recess" x="${24 + k * 4}" y="3" width="3" height="3" rx=".5"/>`).join('') +
-        lamp(`fw-${id}`, 24, 8.4) +
-        `<rect class="halo" data-halo="${id}" x="-.5" y="-.5" width="37" height="15" rx="1.5"/>` +
-        `<path class="cross" data-cross="${id}" d="M9 1.5 L27 12.5 M27 1.5 L9 12.5"/></g></g>`;
+    // The firewall is a virtual machine, so it is a badge on a node: a brick-wall hatch in a small plate.
+    function badge(i) {
+      const hl = y => `<line class="br" x1="46" y1="${y}" x2="56" y2="${y}"/>`;
+      const vl = (x, y1, y2) => `<line class="br" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>`;
+      const bricks = hl(4.5) + hl(6.5) + vl(51, 3, 4.5) + vl(48.5, 4.5, 6.5) + vl(53.5, 4.5, 6.5) + vl(51, 6.5, 8);
+      return `<g class="badge ghost" data-badge="${i}"><rect class="pl" x="44" y="2.5" width="14" height="6" rx="1"/>${bricks}` +
+        `<rect class="halo" data-halo="${i}" x="42.6" y="1.1" width="16.8" height="8.8" rx="1.8"/></g>`;
     }
   },
 
   states: {
-    normal: { label: 'Normal', key: '1', text: 'Everything is up: the lights on the firewalls, switch, nodes and storage glow green, the first firewall carries the uplink to the wall and the second waits as a standby with a thin dotted uplink, and the clock shows daytime.', readout: 'normal' },
+    normal: { label: 'Normal', key: '1', text: 'Everything is up: the lights on the switch, nodes and storage glow green and the clock shows daytime. The firewall is a virtual machine: a filled brick badge on the top compute node, with a dashed outline on the node below where it can move to. The uplink to the wall carries the traffic.', readout: 'normal' },
     'backup-window': { label: 'Backup window', key: '2', text: 'A moon appears beside the clock and activity rises: more switch ports light up in amber, the cable lane down to the storage unit thickens and shows arrows pointing at it, every drive bay lights and the activity bars on the storage unit climb.', readout: 'backup window · night' },
-    failover: { label: 'Failover', key: '3', text: 'The first firewall fades with a dashed outline and a cross, and its uplink turns to a dotted line; the second firewall is ringed in green and its uplink now carries the traffic to the wall with arrows.', readout: 'failover · standby took over' },
+    failover: { label: 'Failover', key: '3', text: 'The firewall role moves to the second compute node: an arrow runs from the top node to the one below, the filled brick badge appears there ringed in green, and the top node keeps only the dashed outline. The uplink to the wall stays live.', readout: 'failover · the firewall role moved' },
   },
   initial: 'normal',
 
@@ -218,7 +215,6 @@ ISO.figure({
     qa('[data-lamp]').forEach(el => {
       const id = el.dataset.lamp;
       let on = 'ok';
-      if (id === 'fw-a' && fail) on = '';
       if (backup && (id.startsWith('bay-') || id === 'switch' || id.startsWith('node-'))) on = 'act';
       if (state === 'normal' && id.startsWith('bay-') && Number(id.slice(4)) % 3 === 2) on = '';
       setCls(el, 'lamp ' + on);
@@ -242,22 +238,18 @@ ISO.figure({
     cab('power', '');
     cab('nodes', backup ? 'act' : '');
     cab('storage', backup ? 'act fat' : '');
-    cab('fwa', fail ? 'off' : 'ok');
-    cab('fwb', fail ? 'ok' : '');
-    cab('upa', fail ? 'off' : 'ok');
-    cab('upb', fail ? 'ok' : 'off');
-    // Flow arrows: toward storage in the backup window; out to the wall on whichever uplink is live.
+    cab('up', 'ok');
+    cab('mv', fail ? 'ok' : 'hidden');
+    // Flow arrows: toward storage in the backup window; out to the wall on the uplink; down between the two role badges in a failover.
     const chev = (group, on, tone) => qa(`[data-chev="${group}"]`).forEach(el => setCls(el, 'chev' + (on ? ' on ' + tone : '')));
     chev('lan', backup, 'act');
-    chev('upa', !fail, 'ok');
-    chev('upb', fail, 'ok');
+    chev('up', true, 'ok');
+    chev('mv', fail, 'ok');
 
-    // The failing firewall and the one that takes over.
-    setCls(q('[data-part="fw-a"]'), fail ? 'down' : '');
-    setCls(q('[data-halo="a"]'), 'halo');
-    setCls(q('[data-halo="b"]'), 'halo' + (fail ? ' on' : ''));
-    setCls(q('[data-cross="a"]'), 'cross' + (fail ? ' on' : ''));
-    setCls(q('[data-cross="b"]'), 'cross');
+    // The firewall role is a badge on one of the top two nodes: the upper node normally, the lower one after a failover.
+    const holder = fail ? 3 : 4;
+    qa('[data-badge]').forEach(el => setCls(el, 'badge ' + (Number(el.dataset.badge) === holder ? 'hold' : 'ghost')));
+    qa('[data-halo]').forEach(el => setCls(el, 'halo' + (fail && Number(el.dataset.halo) === 3 ? ' on' : '')));
 
     // Clock: day hands normally, night hands and a moon in the backup window.
     const rot = (name, deg) => q(`[data-hand="${name}"]`).setAttribute('transform', `rotate(${deg})`);

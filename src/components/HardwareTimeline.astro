@@ -1,0 +1,152 @@
+---
+// How the homelab grew, as a rail of years. Placed in the homelab case study
+// (see [id].astro) where the study tells its history. Years, hardware kinds
+// and counts only: no storage sizes, prices, model names, hostnames or
+// addresses. Real list markup, so it reads in order without styling or script.
+//
+// Each entry draws its machines as marks, one glyph per machine, so the count
+// is the picture. `label` is the text alternative for the marks.
+type Unit = [kind: string, count: number, mark?: string];
+interface Era { year: string; title: string; text: string; units: Unit[]; label: string; now?: boolean }
+
+const eras: Era[] = [
+  {
+    year: '2017',
+    title: 'Desktop PCs and a router',
+    text: 'Two desktop PCs and a router. One mid-tower case from this year is still in service.',
+    units: [['tower', 1], ['tower', 1, 'now'], ['router', 1]],
+    label: 'Two desktop towers and one router; one tower is still in service',
+  },
+  {
+    year: '2019',
+    title: 'Five machines and a 4U server',
+    text: 'Five machines, including a 4U server with 12 hot-swap bays.',
+    units: [['server', 1], ['mini', 4]],
+    label: 'One 4U server and four smaller machines',
+  },
+  {
+    year: '2022',
+    title: 'A 28U open rack',
+    text: 'A 28U open rack joins the lab.',
+    units: [['rack', 1]],
+    label: 'One 28U open rack',
+  },
+  {
+    year: '2023',
+    title: 'Proxmox, a switch and two mini PCs',
+    text: 'Proxmox goes into production in May. In August, two mini PCs, a 48-port switch and 25 GbE networking join.',
+    units: [['server', 1], ['mini', 2], ['switch', 1]],
+    label: 'One 4U server, two mini PCs and one 48-port switch',
+  },
+  {
+    year: '2024',
+    title: 'An EPYC board in the 2019 chassis',
+    text: 'The 4U server from 2019 gets an EPYC server board.',
+    units: [['server', 1, 'now']],
+    label: 'The same 4U server chassis, now with an EPYC server board',
+  },
+  {
+    year: '2025',
+    title: 'Ten Swarm nodes on five hosts',
+    text: 'Five Proxmox nodes carry five Swarm managers and five Swarm workers.',
+    units: [['pve', 5], ['vm', 10]],
+    label: 'Five Proxmox nodes carrying ten Swarm nodes',
+  },
+  {
+    year: '2026',
+    title: 'The decision to move to Talos',
+    text: 'Early in the year I decide to move to Kubernetes on Talos. The next section covers the migration.',
+    units: [['vm', 10, 'retired']],
+    label: 'The ten Swarm nodes, now retired',
+  },
+  {
+    year: 'Dec 2026',
+    title: 'Where it stands',
+    text: 'On December 3, 2026: 6 Proxmox nodes sharing Ceph storage, and 10 Talos nodes, 3 of them control-plane.',
+    units: [['pve', 6], ['k8s', 3, 'cp'], ['k8s', 7]],
+    label: 'Six Proxmox nodes and ten Talos nodes, three of them control-plane',
+    now: true,
+  },
+];
+---
+
+<ol class="hw-timeline">
+  {eras.map((era) => (
+    <li class:list={['hw-era', 'arrive', { 'is-now': era.now }]}>
+      <p class="hw-year">{era.year}</p>
+      <div class="hw-body">
+        <h3>{era.title}</h3>
+        <p>{era.text}</p>
+        <div class="hw-units" role="img" aria-label={era.label}>
+          {era.units.map(([kind, count, mark]) => (
+            <span class="hw-group" data-mark={mark}>
+              {Array.from({ length: count }, () => <i class={`hw-unit hw-${kind}`}></i>)}
+            </span>
+          ))}
+        </div>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .hw-timeline { list-style: none; margin: 2rem 0; padding: 0; position: relative; }
+  .hw-era { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0 0 2.25rem 28px; }
+  .hw-era::before { content: ''; position: absolute; left: 4px; top: 18px; bottom: -4px; width: 2px; background: var(--color-line); }
+  .hw-era:last-child { padding-bottom: 0; }
+  .hw-era:last-child::before { display: none; }
+  .hw-era::after {
+    content: ''; position: absolute; left: 0; top: 9px; width: 12px; height: 12px;
+    border: 2px solid var(--color-ink-dim); border-radius: 50%; background: var(--color-base);
+  }
+  .hw-era.is-now::after {
+    border-color: var(--signal-live); background: var(--signal-live);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal-live) 22%, transparent);
+  }
+  .hw-timeline .hw-year { margin: 0; color: var(--color-ink); font: 740 1.5rem/1.2 var(--font-sans); letter-spacing: -0.03em; white-space: nowrap; }
+  .hw-body h3 { margin: 0 0 .35rem; font-size: 1.1875rem; line-height: 1.3; }
+  .hw-body p { margin: 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; }
+
+  /* Machines as marks: one glyph per machine, so the count is the picture. */
+  .hw-units { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px; margin-top: 14px; }
+  .hw-group { display: inline-flex; align-items: flex-end; flex-wrap: wrap; gap: 5px; }
+  .hw-unit {
+    display: block; flex: none;
+    border: 1.5px solid var(--color-ink-dim);
+    background: var(--color-surface);
+    border-radius: 2px;
+  }
+  .hw-tower { width: 18px; height: 36px; }
+  .hw-router { width: 30px; height: 8px; border-radius: 4px; }
+  .hw-server {
+    width: 78px; height: 28px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 6px, var(--color-line) 6px 7px),
+      var(--color-surface);
+  }
+  .hw-mini { width: 30px; height: 13px; }
+  .hw-rack {
+    width: 48px; height: 104px;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 6px, var(--color-line) 6px 7px),
+      var(--color-surface);
+  }
+  .hw-switch {
+    width: 68px; height: 10px;
+    background: repeating-linear-gradient(90deg, var(--color-ink-dim) 0 3px, transparent 3px 6px);
+  }
+  .hw-pve { width: 24px; height: 24px; }
+  .hw-vm { width: 13px; height: 13px; border-radius: 50%; }
+  .hw-k8s { width: 17px; height: 17px; border-radius: 50%; border-color: var(--color-accent); }
+  .hw-group[data-mark='cp'] .hw-k8s { background: var(--color-accent); }
+  .hw-group[data-mark='now'] .hw-unit { border-color: var(--color-accent); }
+  .hw-group[data-mark='retired'] .hw-unit { border-style: dashed; opacity: .7; }
+
+  @media (min-width: 34rem) {
+    .hw-era { grid-template-columns: 7rem minmax(0, 1fr); gap: 0; padding-left: 0; }
+    .hw-era::before { left: calc(7rem - 1px); top: 22px; }
+    .hw-era::after { left: calc(7rem - 6px); top: 14px; }
+    .hw-timeline .hw-year { padding-right: 1.5rem; text-align: right; }
+    .hw-body { padding-left: 1.5rem; }
+  }
+</style>
