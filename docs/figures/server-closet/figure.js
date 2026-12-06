@@ -12,7 +12,7 @@
 ISO.figure({
   id: 'server-closet',
   title: 'Server closet',
-  description: 'A cutaway of a small server closet with two back walls and one open-frame rack. From the top of the rack down: a network switch with two rows of ports, four compute nodes, and a storage unit with a grid of drive bays. The firewall is software, not a box: a brick-wall badge sits on one of the top two compute nodes, with a dashed outline on the other. A cable lane runs down the right side of the rack from the switch to the nodes and the storage. One uplink cable climbs from the switch, crosses the ceiling and reaches a globe symbol on the left wall. A clock hangs on the back wall and a small battery backup stands on the floor.',
+  description: 'A cutaway of a small server closet with two back walls and one open-frame rack. From the top of the rack down: a network switch with two rows of ports, compute nodes, and a storage unit with a grid of drive bays. The firewall is software, not a box: a brick-wall badge sits on one of the top two compute nodes, with a dashed outline on the other. A cable lane runs down the right side of the rack from the switch to the nodes and the storage. One uplink cable climbs from the switch, crosses the ceiling and reaches a globe symbol on the left wall. A clock hangs on the back wall and a small battery backup stands on the floor.',
   hint: 'Press 1 normal, 2 backup window or 3 failover, or use the buttons below.',
   notice: 'Illustrative drawing. Lights, activity levels and the failover are invented to show three states; they are not live data, and the rack is not the real hardware.',
   aspect: 0.9,
