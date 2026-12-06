@@ -16,7 +16,11 @@ stack:
 - Argo CD
 - Cilium
 - Traefik
-links: []
+links:
+- label: Interactive walkthrough
+  url: https://workshop.probablyfine.dev/homelab.html
+  secondary: true
+  untracked: true
 signal: live
 state: Operating · Inventory checked December 3, 2026
 glance:

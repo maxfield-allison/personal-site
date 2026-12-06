@@ -45,7 +45,9 @@ const year = new Date().getFullYear();
       <span class="text-[var(--color-ink)]">maxfieldallison.com</span>
       <span class="text-[var(--color-ink-dim)]"> · </span>
       <a href="https://probablyfine.dev?utm_source=maxfieldallison&utm_medium=site" rel="noopener" data-umami-event="outbound-probablyfine" class="text-link">probablyfine.dev</a>
-      <span class="text-[var(--color-ink-dim)]">. Two sites, one person.</span>
+      <span class="text-[var(--color-ink-dim)]"> · </span>
+      {/* Workshop clicks aren’t tracked: no data-umami-event, so nothing to declare. */}
+      <a href="https://workshop.probablyfine.dev/" rel="noopener" class="text-link">workshop.probablyfine.dev</a>
     </p>
     {/* One privacy policy covers both sites, and it lives on probablyfine.dev.
         Deliberately not duplicated here: two copies of a privacy policy drift,

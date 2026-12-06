@@ -134,7 +134,7 @@ const softwareLd = repoLink
               <dt>Find it</dt>
               <dd class="badge-row">
                 {links.map((l) => (
-                  <a class:list={[l.secondary ? 'chip-link' : 'button button-small button-quiet']} href={l.url} rel="noopener" data-umami-event={`outbound-${project.id}-${l.secondary ? l.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') : l.label.toLowerCase()}`}>
+                  <a class:list={[l.secondary ? 'chip-link' : 'button button-small button-quiet']} href={l.url} rel="noopener" data-umami-event={l.untracked ? undefined : `outbound-${project.id}-${l.secondary ? l.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') : l.label.toLowerCase()}`}>
                     {!l.secondary && /github\.com/i.test(l.url) && <Icon name="github" size={14} />}{l.label}{!l.secondary && <> <span class="button-host">{new URL(l.url).hostname}</span></>}
                   </a>
                 ))}

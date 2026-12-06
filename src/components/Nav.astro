@@ -9,6 +9,8 @@ const links = [
   { href: '/projects', label: 'Work' },
   { href: '/uses', label: 'Uses' },
 ];
+// Workshop clicks aren’t tracked.
+const workshop = { href: 'https://workshop.probablyfine.dev/', label: 'Workshop' };
 const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 ---
 
@@ -20,6 +22,7 @@ const current = (href: string) => pathname === href || pathname.startsWith(`${hr
       {links.map((link) => (
         <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
+      <a href={workshop.href} rel="noopener">{workshop.label}</a>
     </div>
     <div class="nav-end">
       {/* Command palette. Hidden until /js/palette.js reveals it, so a page
@@ -45,6 +48,7 @@ const current = (href: string) => pathname === href || pathname.startsWith(`${hr
         {links.map((link) => (
           <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
         ))}
+        <a href={workshop.href} rel="noopener">{workshop.label}</a>
         <a href="/resume" aria-current={current('/resume') ? 'page' : undefined} data-track="nav-resume">Résumé</a>
       </div>
     </details>

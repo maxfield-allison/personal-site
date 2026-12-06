@@ -25,6 +25,10 @@ links:
 - label: Source reference
   url: https://maxfield-allison.github.io/platefold/assets/samples/ladder-tour.pdf
   secondary: true
+- label: Interactive walkthrough
+  url: https://workshop.probablyfine.dev/platefold.html
+  secondary: true
+  untracked: true
 license: https://opensource.org/licenses/MIT
 signal: live
 state: Released · v1.0.3

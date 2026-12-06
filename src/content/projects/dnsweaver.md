@@ -27,6 +27,10 @@ links:
 - label: Related writing
   url: https://probablyfine.dev/blog/why-i-built-dnsweaver
   secondary: true
+- label: Interactive walkthrough
+  url: https://workshop.probablyfine.dev/dnsweaver.html
+  secondary: true
+  untracked: true
 signal: live
 state: Maintained · v3.5.1
 studyState: Maintained · Release reference v3.5.1

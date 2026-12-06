@@ -25,6 +25,10 @@ links:
 - label: Source reference
   url: /images/projects/vacancyd-console-example.jpg
   secondary: true
+- label: Interactive walkthrough
+  url: https://workshop.probablyfine.dev/vacancyd.html
+  secondary: true
+  untracked: true
 license: https://www.apache.org/licenses/LICENSE-2.0
 signal: live
 state: Released · v1.0.0
