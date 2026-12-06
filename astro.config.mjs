@@ -19,8 +19,9 @@ export default defineConfig({
   // noindex while empty and stays out of the sitemap with it. Submitting a URL
   // for indexing and telling the crawler not to index it are contradictory
   // signals, so the two guards belong together, and they come off together in
-  // the same commit that publishes a note.
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/notes') })],
+  // the same commit that publishes a note. /prototypes pages are unlinked and
+  // noindex, so they stay out of the sitemap for the same reason.
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/notes') && !page.includes('/prototypes/') })],
   // Prefetch internal links on hover/tap for near-instant navigation. Static
   // pages, so this is just a small HTML fetch primed into cache.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

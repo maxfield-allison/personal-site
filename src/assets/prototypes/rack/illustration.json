@@ -1,0 +1,115 @@
+{
+  "kind": "generated-illustration",
+  "schema": "iso-illustration/1",
+  "id": "server-closet",
+  "edition": "20261206T180950Z-2fef5f60",
+  "source_sha256": "2fef5f60c1a1749dbf5f2d1556438844d95a7ba63fb41f864a9d727c30ce59c8",
+  "title": "Server closet",
+  "created_at": "2026-12-06T18:09:50Z",
+  "generator": "runtime-sha256:1eb1318ae1fce709",
+  "states": [
+    {
+      "name": "normal",
+      "svg": {
+        "dark": "states/normal.dark.svg",
+        "light": "states/normal.light.svg"
+      },
+      "png": {
+        "dark": "states/normal.dark.png",
+        "light": "states/normal.light.png"
+      }
+    },
+    {
+      "name": "backup-window",
+      "svg": {
+        "dark": "states/backup-window.dark.svg",
+        "light": "states/backup-window.light.svg"
+      },
+      "png": {
+        "dark": "states/backup-window.dark.png",
+        "light": "states/backup-window.light.png"
+      }
+    },
+    {
+      "name": "failover",
+      "svg": {
+        "dark": "states/failover.dark.svg",
+        "light": "states/failover.light.svg"
+      },
+      "png": {
+        "dark": "states/failover.dark.png",
+        "light": "states/failover.light.png"
+      }
+    }
+  ],
+  "initial": "normal",
+  "tour": [],
+  "params": {},
+  "thumbnail": "thumbnail.png",
+  "inspired_by": [],
+  "sources": [],
+  "credits": [
+    "Projection kernel and figure vocabulary derived from ISO-GLOW (MIT): April Zhu / ISO-GLOW, Tolga Cohce / iso-figure. See NOTICE."
+  ],
+  "rights": "Drawn for maxfieldallison.com. Runtime MIT-derived; see NOTICE.",
+  "fidelity": "Illustrative. Shows unit types only, not the real hardware, counts or layout. Lights, activity levels and the failover are invented to show the three states.",
+  "outputs": {
+    "figure.html": "Self-contained interactive page; a content security policy blocks network and other files; works from file://. Needs JavaScript.",
+    "states/*.svg": "Static vector snapshot of one state and theme, within 1.5% of the live figure's pixels (see svg_fidelity). No interaction or animation. A small aggregate difference can still hide a small missing mark.",
+    "states/*.png": "Raster snapshot of one state and theme at 1x.",
+    "tour/*.png": "Each guided step as a still; captions are in this manifest."
+  },
+  "check": {
+    "ok": true,
+    "warnings": []
+  },
+  "svg_fidelity": [
+    {
+      "state": "normal",
+      "theme": "dark",
+      "mismatchPct": 0.48
+    },
+    {
+      "state": "normal",
+      "theme": "light",
+      "mismatchPct": 0.6
+    },
+    {
+      "state": "backup-window",
+      "theme": "dark",
+      "mismatchPct": 0.51
+    },
+    {
+      "state": "backup-window",
+      "theme": "light",
+      "mismatchPct": 0.64
+    },
+    {
+      "state": "failover",
+      "theme": "dark",
+      "mismatchPct": 0.48
+    },
+    {
+      "state": "failover",
+      "theme": "light",
+      "mismatchPct": 0.58
+    }
+  ],
+  "files": {
+    "figure.html": "d99a552f16adc21464cf4837f6ec8a01ceb9d972340613b65655e65a9bd04910",
+    "NOTICE": "ec24ae83625d5e828f8e2482c321cbe664b2ac6bcde46c6c6c922878290fe9d8",
+    "states/normal.dark.svg": "542bcb66d37c30aa7cc35034da988fc29f3f2e09eb3af79d509b8f4fc1b986cf",
+    "states/normal.dark.png": "25025508e3e1dc3ff1baffe6e5a20f1eb4daccd311f53806cdaf3a6219b3defa",
+    "states/normal.light.svg": "dfd564eac95c975aad9281e2f73c8dcc4ffeb19b9ba1c24a1783404e0757f39e",
+    "states/normal.light.png": "8637fa77c02957bfb7ef173752a2b312e223ea79b158e096bef6a120e97e0dc1",
+    "states/backup-window.dark.svg": "ad05757c0daf7f73a0f7cf3fa08911d7e62b98646ed581c54a431875de9451bc",
+    "states/backup-window.dark.png": "88a5988a5f5f1473e6a6de105f267e9dbef4c2e0b58960fadbafa44392f9152f",
+    "states/backup-window.light.svg": "bc2bde3adc454a3acddeb424c59fb3c03ea28f5d6266d2da77c498e90ae29bde",
+    "states/backup-window.light.png": "21ede5a7ff65edf2fa3f0ecd9073e8bd694c9df7da87eeafefdf848105a0fba2",
+    "states/failover.dark.svg": "80fbb230d28f3dfc5c85e80c171ad10753f60f549ba1489813f09a9d6dc98192",
+    "states/failover.dark.png": "f22114578ddb5ff32dcde82a602e21d47a69139be06f3293833859564b9dfc22",
+    "states/failover.light.svg": "644ec521eb875d3df8218a0b4ad2788381eca331cc63b781c1aa9bff15b0045d",
+    "states/failover.light.png": "64c039decf02e18573a4bbb5ab685b8b3f6d3de4ca90b279bac2b49011b1acaf",
+    "thumbnail.png": "d406c70a514edb865d4714a4496ee001a8aa3e0cd2060ec4c6282f79155bc135"
+  }
+}
