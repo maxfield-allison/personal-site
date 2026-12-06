@@ -17,7 +17,7 @@ stack:
 - Cilium
 - Traefik
 links:
-- label: See it explained in the Workshop
+- label: Interactive walkthrough
   url: https://workshop.probablyfine.dev/homelab.html
   secondary: true
   untracked: true

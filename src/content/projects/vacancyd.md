@@ -25,7 +25,7 @@ links:
 - label: Source reference
   url: /images/projects/vacancyd-console-example.jpg
   secondary: true
-- label: See it explained in the Workshop
+- label: Interactive walkthrough
   url: https://workshop.probablyfine.dev/vacancyd.html
   secondary: true
   untracked: true

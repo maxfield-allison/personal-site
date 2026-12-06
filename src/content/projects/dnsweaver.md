@@ -27,7 +27,7 @@ links:
 - label: Related writing
   url: https://probablyfine.dev/blog/why-i-built-dnsweaver
   secondary: true
-- label: See it explained in the Workshop
+- label: Interactive walkthrough
   url: https://workshop.probablyfine.dev/dnsweaver.html
   secondary: true
   untracked: true

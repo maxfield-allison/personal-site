@@ -25,7 +25,7 @@ links:
 - label: Source reference
   url: https://maxfield-allison.github.io/platefold/assets/samples/ladder-tour.pdf
   secondary: true
-- label: See it explained in the Workshop
+- label: Interactive walkthrough
   url: https://workshop.probablyfine.dev/platefold.html
   secondary: true
   untracked: true
