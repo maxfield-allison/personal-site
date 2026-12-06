@@ -62,6 +62,8 @@ const projects = defineCollection({
           url: z.string().refine((u) => u.startsWith('/') || URL.canParse(u)),
           // A supporting link, shown as a chip with no host beside it.
           secondary: z.boolean().default(false),
+          // Send no click event for this link (the Workshop is not tracked).
+          untracked: z.boolean().default(false),
         }),
       )
       .default([]),
