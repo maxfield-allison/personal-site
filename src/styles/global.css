@@ -210,9 +210,9 @@
    Themes
 
    Dark grey is the default with or without JavaScript. /js/theme.js applies a
-   saved choice to <html data-theme> before first paint; the footer control
-   sets it. OLED is true black for OLED screens; Light keeps the green accent
-   at a darker step for contrast; Whimsical is a dusk palette with a lantern
+   saved choice to <html data-theme> before first paint; the selector beside
+   the site switch sets it. OLED is true black for OLED screens; Light keeps the green accent
+   at a darker step for contrast; Twilight is a dusk palette with a lantern
    accent, rounder corners and a springier settle.
    --------------------------------------------------------------------------- */
 :root[data-theme='oled'] {
@@ -226,7 +226,7 @@
   --radius-card: 14px;
   --ease-settle: cubic-bezier(.2, .8, .2, 1);
 }
-:root[data-theme='whimsical'] {
+:root[data-theme='twilight'] {
   --color-ink: #f8f1e7;
   --color-ink-dim: #c5bad8;
   --color-base: #17132b;
@@ -366,7 +366,7 @@
   --signal-testing: #e0b05c;
 }
 :root[data-theme='light'] { --signal-done: #6b727b; --signal-testing: #8a5a00; }
-:root[data-theme='whimsical'] { --signal-live: #8fe6c0; --signal-done: #a99ec2; --signal-testing: #ff9f80; }
+:root[data-theme='twilight'] { --signal-live: #8fe6c0; --signal-done: #a99ec2; --signal-testing: #ff9f80; }
 
 .arrival {
   position: relative;
@@ -1169,8 +1169,8 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 .atmosphere::after { bottom: -34vmax; right: -24vmax; --wash: var(--signal-done); animation: wash-b 120s ease-in-out infinite alternate; }
 :root[data-theme='oled'] .atmosphere { --wash-strength: 5%; }
 :root[data-theme='light'] .atmosphere { --wash-strength: 9%; }
-:root[data-theme='whimsical'] .atmosphere { --wash-strength: 13%; }
-:root[data-theme='whimsical'] .atmosphere::after { --wash: #ff8fb8; }
+:root[data-theme='twilight'] .atmosphere { --wash-strength: 13%; }
+:root[data-theme='twilight'] .atmosphere::after { --wash: #ff8fb8; }
 /* Fog: two banks low on the screen, one behind the other, drifting opposite
    ways at different speeds so the washes read as light inside something with
    depth. Each bank is a small layer scaled up (fog has no detail to lose) and
@@ -1200,7 +1200,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 }
 :root[data-theme='oled'] .atmosphere { --fog-strength: .09; }
 :root[data-theme='light'] .atmosphere { --fog-strength: .1; --fog-color: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent)); }
-:root[data-theme='whimsical'] .atmosphere { --fog-strength: .2; --fog-color: #c9b6ff; }
+:root[data-theme='twilight'] .atmosphere { --fog-strength: .2; --fog-color: #c9b6ff; }
 @keyframes fog-far { from { transform: translateX(0) scale(2); } to { transform: translateX(-100vw) scale(2); } }
 @keyframes fog-near { from { transform: translateX(-140vw) scale(2.8); } to { transform: translateX(0) scale(2.8); } }
 
@@ -1248,8 +1248,8 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 }
 @keyframes art-settle { from { transform: scale(1.07); filter: brightness(.3) saturate(.6); } }
 @keyframes art-recede { to { transform: translateY(9%) scale(1.04); opacity: .55; } }
-:root[data-theme='whimsical'] .arrival-art img { filter: brightness(.6) saturate(1.05) hue-rotate(18deg); }
-:root[data-theme='whimsical'] .arrival::after {
+:root[data-theme='twilight'] .arrival-art img { filter: brightness(.6) saturate(1.05) hue-rotate(18deg); }
+:root[data-theme='twilight'] .arrival::after {
   background: linear-gradient(to bottom, rgb(60 30 110 / .18) 0%, transparent 35%, rgb(18 12 40 / .7) 72%, rgb(18 12 40 / .7) 90%, var(--color-base) 100%);
 }
 
