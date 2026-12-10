@@ -568,9 +568,13 @@
   display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
   padding: 20px 8px; border-bottom: 1px solid var(--color-line);
   color: inherit; text-decoration: none; font-size: 19px; font-weight: 600; letter-spacing: -0.015em;
-  transition: background-color .18s, padding .18s;
+  transition: background-color .18s;
 }
-.writing-row:hover, .writing-row:focus-visible { background: var(--color-surface); padding-inline: 16px; }
+/* The hover shift moves the two spans, not the row's padding, so it never re-lays out the row. */
+.writing-row > * { transition: transform .18s; }
+.writing-row:hover, .writing-row:focus-visible { background: var(--color-surface); }
+.writing-row:hover > :first-child, .writing-row:focus-visible > :first-child { transform: translateX(8px); }
+.writing-row:hover > .writing-where, .writing-row:focus-visible > .writing-where { transform: translateX(-8px); }
 .writing-where { flex: none; padding: 4px 10px; border: 1px solid var(--color-line); border-radius: 999px; font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
 .writing-row:hover .writing-where, .writing-row:focus-visible .writing-where { border-color: var(--color-accent); color: var(--color-ink); }
 
@@ -594,9 +598,10 @@
   .arrival-actions { margin-top: 24px; }
   .arrival-actions .button { flex: 1 1 calc(50% - 6px); }
   .writing-row { flex-direction: column; gap: 6px; }
+  .writing-row:hover > .writing-where, .writing-row:focus-visible > .writing-where { transform: translateX(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .unit-face, .exhibit, .exhibit::backdrop, .writing-row, .unit { transition: none; }
+  .unit-face, .exhibit, .exhibit::backdrop, .writing-row, .writing-row > *, .unit { transition: none; }
   .unit-face:hover, .unit-face:focus-visible, .unit-face:active { transform: none; }
 }
 
@@ -856,7 +861,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 }
 /* The ledger's rows are written in from the left, not raised from below. */
 .motion-ready .uses-section[data-reveal='wipe']:not(.is-seen) [data-reveal-item] { opacity: 0; transform: none; clip-path: inset(0 100% 0 0); }
-.motion-ready .uses-section[data-reveal='wipe'] [data-reveal-item] { clip-path: inset(-8px); transition: opacity .25s ease calc(var(--i, 0) * 60ms + 80ms), clip-path .75s var(--ease-settle) calc(var(--i, 0) * 60ms + 80ms), background-color .18s; }
+.motion-ready .uses-section[data-reveal='wipe'] [data-reveal-item] { clip-path: inset(-8px); transition: opacity .25s ease calc(min(var(--i, 0), 3) * 60ms + 80ms), clip-path .75s var(--ease-settle) calc(min(var(--i, 0), 3) * 60ms + 80ms), background-color .18s; }
 .motion-ready .uses-section[data-reveal='wipe'] .uses-side { transition: opacity .6s ease; }
 .motion-ready .uses-section[data-reveal='wipe']:not(.is-seen) .uses-side { opacity: 0; }
 .response-still [data-reveal='wipe'] [data-reveal-item] { clip-path: none !important; }
@@ -1115,7 +1120,8 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 .motion-ready [data-reveal]:not(.is-seen) [data-reveal-item] { opacity: 0; transform: translateY(20px) scale(.985); }
 .motion-ready [data-reveal],
 .motion-ready [data-reveal] > :is(.section-heading, .eyebrow, .uses-heading, .section-actions, .legend) { transition: opacity .7s ease, transform .8s var(--ease-settle), border-color .2s; }
-.motion-ready [data-reveal-item] { transition: opacity .6s ease calc(var(--i, 0) * 70ms + 120ms), transform .7s var(--ease-settle) calc(var(--i, 0) * 70ms + 120ms), border-color .2s; }
+/* Stagger only the first four items, so a long list settles with its fourth (motion reference: keep total stagger short). */
+.motion-ready [data-reveal-item] { transition: opacity .6s ease calc(min(var(--i, 0), 3) * 70ms + 120ms), transform .7s var(--ease-settle) calc(min(var(--i, 0), 3) * 70ms + 120ms), border-color .2s; }
 
 /* Seam: the line that opens each section draws itself in from the left. */
 .section { position: relative; }
