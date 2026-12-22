@@ -209,11 +209,8 @@
 /* ---------------------------------------------------------------------------
    Themes
 
-   Dark grey is the default with or without JavaScript. /js/theme.js applies a
-   saved choice to <html data-theme> before first paint; the selector beside
-   the site switch sets it. OLED is true black for OLED screens; Light keeps the green accent
-   at a darker step for contrast; Twilight is a dusk palette with a lantern
-   accent, rounder corners and a springier settle.
+   Dark grey is the no-script fallback. Arcology Time sets the palette and
+   the fjord's solar phase independently.
    --------------------------------------------------------------------------- */
 :root[data-theme='oled'] {
   --color-base: #000000;
@@ -246,6 +243,65 @@
   --color-line: #c6cad0;
   --color-accent: #275846;
   --color-on-accent: #ffffff;
+}
+
+/* Arcology Time reads the site's canvas for the browser theme-color. */
+html:root[data-theme],
+html:root[data-theme='whimsical'][data-whimsy] {
+  --at-canvas: var(--color-base);
+  --at-ink: var(--color-ink);
+  --at-surface: var(--color-surface);
+  --at-muted: var(--color-ink-dim);
+  --at-accent: var(--color-accent);
+  --at-on-accent: var(--color-on-accent);
+  --at-focus: var(--color-accent);
+}
+
+:root[data-theme='whimsical'] {
+  --color-ink: #fbf4ff;
+  --color-ink-dim: #d0bfe2;
+  --color-base: #1e122b;
+  --color-surface: #2c1d3c;
+  --color-line: #84659c;
+  --color-accent: #efb8fb;
+  --color-on-accent: #26112f;
+  --whimsy-sky: #b27cff;
+  --whimsy-horizon: #f38fbd;
+  --whimsy-art-filter: brightness(.66) saturate(1.15) hue-rotate(26deg);
+  --radius-card: 20px;
+}
+
+:root[data-theme='whimsical'][data-whimsy='day'] {
+  --color-ink: #291739;
+  --color-ink-dim: #5c3f6e;
+  --color-base: #f4ebfa;
+  --color-surface: #fffbf7;
+  --color-line: #947a9f;
+  --color-accent: #693583;
+  --color-on-accent: #ffffff;
+  --whimsy-sky: #aa7fe8;
+  --whimsy-horizon: #e49d7f;
+  --whimsy-art-filter: brightness(.78) saturate(1.13);
+}
+
+:root[data-theme='whimsical'][data-whimsy='twilight'] {
+  --color-base: #2d1634;
+  --color-surface: #3b2044;
+  --color-line: #a375a6;
+  --color-accent: #ffd099;
+  --whimsy-sky: #af78f2;
+  --whimsy-horizon: #ff9d88;
+  --whimsy-art-filter: brightness(.72) saturate(1.18) hue-rotate(16deg);
+}
+
+:root[data-theme='whimsical'][data-whimsy='night'] {
+  --color-base: #000000;
+  --color-surface: #0c0a12;
+  --color-line: #73629d;
+  --color-accent: #cfc1ff;
+  --whimsy-sky: #7e87ef;
+  --whimsy-horizon: #af79dc;
+  --whimsy-art-filter: brightness(.53) saturate(.95) hue-rotate(34deg);
 }
 
 /* ---------------------------------------------------------------------------
@@ -312,6 +368,10 @@
   .mobile-nav { display: none; }
 }
 
+@media (max-width: 26rem) {
+  .site-nav { gap: 12px; }
+}
+
 /* Buttons: actions on this site are buttons, never coloured text. */
 .button {
   display: inline-flex;
@@ -365,7 +425,7 @@
   --signal-done: #8d949c;
   --signal-testing: #e0b05c;
 }
-:root[data-theme='light'] { --signal-done: #6b727b; --signal-testing: #8a5a00; }
+:root:is([data-theme='light'], [data-whimsy='day']) { --signal-done: #6b727b; --signal-testing: #8a5a00; }
 :root[data-theme='twilight'] { --signal-live: #8fe6c0; --signal-done: #a99ec2; --signal-testing: #ff9f80; }
 
 .arrival {
@@ -431,6 +491,7 @@
 .light-done { --light: var(--signal-done); }
 .light-testing { --light: var(--signal-testing); }
 .unit-status { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.unit-status > span:nth-child(2) { white-space: nowrap; }
 .unit-state { color: var(--color-ink-dim); text-transform: none; letter-spacing: .02em; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
@@ -642,7 +703,7 @@ main p, main li { text-wrap: pretty; }
    --------------------------------------------------------------------------- */
 /* The strip is solid, so the atmosphere never shows between it and the header. */
 .site-switch-strip { background: var(--color-base); padding-bottom: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding-top: 8px; view-transition-name: site-switch; }
-.site-switch { grid-column: 2; }
+.site-switch { grid-column: 2; grid-row: 1; }
 .site-switch {
   display: grid;
   grid-template-columns: 176px 176px;
@@ -657,34 +718,69 @@ main p, main li { text-wrap: pretty; }
 .site-switch-side.is-here { background: var(--color-accent); color: var(--color-on-accent); }
 .site-switch:hover .site-switch-side.is-here, .site-switch:focus-visible .site-switch-side.is-here { transform: translateX(10px); }
 .site-switch:hover .site-switch-side:not(.is-here), .site-switch:focus-visible .site-switch-side:not(.is-here) { color: var(--color-ink); }
-.site-switch-name { font: 650 12px var(--font-sans); }
+.site-switch-name { font: 650 12px var(--font-sans); text-align: center; text-wrap: balance; }
 .site-switch-host { font: 400 11px var(--font-mono); }
-@media (max-width: 26rem) {
+@media (max-width: 29rem) {
   .site-switch { grid-template-columns: 140px 140px; }
   .site-switch-host { display: none; }
 }
-/* Narrowest phones: the halves give up a little width so the theme selector
-   still fits beside the switch. Same sizes on both sites. */
-@media (max-width: 23.5rem) { .site-switch { grid-template-columns: 118px 118px; } }
+@media (max-width: 24rem) {
+  .site-switch { grid-template-columns: repeat(2, min(114px, calc(50vw - 50px))); }
+}
 
-/* Theme selector: sits just right of the switch, which stays centred. A label
-   shows the current theme; the real control is the native select laid over
-   it, so the platform's own picker opens. Same place and size on both sites. */
-.theme-select { grid-column: 3; justify-self: start; position: relative; display: none; align-items: center; gap: 8px; height: 40px; margin-left: 10px; padding: 0 14px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 500 12px var(--font-sans); cursor: pointer; transition: color .15s, border-color .15s; }
-.theme-ready .theme-select { display: inline-flex; }
-.theme-select:hover { color: var(--color-ink); border-color: var(--color-accent); }
-.theme-select:has(select:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; color: var(--color-ink); }
+/* The switch stays centered while the controls take matching slots on
+   either side of it on narrow screens. */
+.theme-controls { grid-column: 3; grid-row: 1; justify-self: start; display: none; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 6px); margin-left: 6px; }
+.theme-ready .theme-controls { display: inline-flex; }
+.theme-select, .motion-toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.theme-select { flex: 0 1 auto; min-width: 0; }
+.theme-select:hover, .motion-toggle:hover { color: var(--color-ink); border-color: var(--color-accent); }
+.theme-select:has(select:focus-visible) { outline: 2px solid var(--at-focus); outline-offset: 1px; color: var(--color-ink); }
 .theme-select-icon { flex: none; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
-.theme-select-text::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.theme-select-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-select::after { content: ''; flex: none; width: 6px; height: 6px; margin: 0 0 3px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
 .theme-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 /* The open list is drawn by the platform; give it this theme's own colours
    so its text never inherits pale ink onto a white list. */
 .theme-select select, .theme-select option { background-color: var(--color-surface); color: var(--color-ink); }
-@media (max-width: 40rem) {
-  .theme-select { width: 40px; margin-left: 6px; padding: 0; justify-content: center; }
-  .theme-select-text { display: none; }
+/* Pause motion: a toggle (aria-pressed) whose name stays "Pause motion"; when
+   pressed it is filled, like the side of the switch you are on. */
+.motion-toggle { flex: none; }
+.motion-toggle-icon { flex: none; width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+.motion-toggle[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+.motion-toggle[aria-pressed='true'] .motion-toggle-icon {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
 }
-@media (max-width: 23.5rem) { .theme-select { width: 34px; margin-left: 5px; } }
+@media (forced-colors: active) {
+  .theme-select-icon, .motion-toggle-icon { forced-color-adjust: none; color: ButtonText; }
+  .motion-toggle[aria-pressed='true'] { border-color: Highlight; }
+}
+/* The label text needs room: icons only on a narrow screen, and Pause motion
+   keeps its name for assistive technology when its text is not shown. */
+@media (max-width: 71.99rem) {
+  .motion-toggle { width: 44px; padding: 0; justify-content: center; }
+  .motion-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 48rem) {
+  .theme-select { width: 44px; padding: 0; justify-content: center; }
+  .theme-select-text, .theme-select::after { display: none; }
+}
+/* A narrow phone has no room for both beside the switch: Pause motion takes
+   the matching slot on the other side, so the switch stays centred. */
+@media (max-width: 36rem) {
+  .theme-ready .theme-controls { display: contents; }
+  .theme-select { grid-column: 3; grid-row: 1; justify-self: start; margin-left: 6px; }
+  .motion-toggle { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 6px; }
+}
+@media (max-width: 24rem) {
+  .theme-select, .motion-toggle { width: 44px; }
+  .theme-select { margin-left: 2px; }
+  .motion-toggle { margin-right: 2px; }
+}
 
 /* ---------------------------------------------------------------------------
    Links
@@ -1107,7 +1203,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
    Motion, part two: reveals, seams, glow, flicker, atmosphere
 
    The rules that hide anything apply only under html.motion-ready, which
-   /js/theme.js sets before first paint when motion is welcome. Without it,
+   /js/theme-boot.js sets before first paint when motion is welcome. Without it,
    with reduced motion, or with "Pause all motion" on, the page is static and
    complete.
    --------------------------------------------------------------------------- */
@@ -1163,7 +1259,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 
 /* Atmosphere: two faint washes of the accent drift behind the page, slowly
    enough that the background is never the same twice in one visit. */
-.atmosphere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.atmosphere { --fog-phase: .85; --mote-opacity: .45; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .atmosphere::before, .atmosphere::after {
   content: '';
   position: absolute;
@@ -1190,7 +1286,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
   height: 40vh;
   transform-origin: left bottom;
   background: var(--fog-color, color-mix(in srgb, var(--color-ink) 70%, var(--color-accent)));
-  opacity: var(--fog-strength, .13);
+  opacity: calc(var(--fog-strength, .13) * var(--fog-phase));
   -webkit-mask: url('/img/fog-far.svg') repeat-x left bottom / 50vw 100%;
   mask: url('/img/fog-far.svg') repeat-x left bottom / 50vw 100%;
   transform: scale(2);
@@ -1199,7 +1295,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 }
 .fog-near {
   height: 24vh;
-  opacity: calc(var(--fog-strength, .13) * 1.35);
+  opacity: calc(var(--fog-strength, .13) * var(--fog-phase) * 1.35);
   -webkit-mask-image: url('/img/fog-near.svg');
   mask-image: url('/img/fog-near.svg');
   transform: translateX(-140vw) scale(2.8);
@@ -1208,6 +1304,18 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 :root[data-theme='oled'] .atmosphere { --fog-strength: .09; }
 :root[data-theme='light'] .atmosphere { --fog-strength: .1; --fog-color: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent)); }
 :root[data-theme='twilight'] .atmosphere { --fog-strength: .2; --fog-color: #c9b6ff; }
+:root[data-phase='day'] .atmosphere { --fog-phase: .65; --mote-opacity: .3; }
+:root[data-phase='twilight'] .atmosphere { --fog-phase: 1.2; --mote-opacity: .62; --mote-color: var(--color-ink-dim); }
+:root[data-phase='night'] .atmosphere { --fog-phase: .45; --mote-opacity: .72; }
+:root[data-theme='whimsical'] .atmosphere {
+  --wash-strength: 22%;
+  --fog-strength: .21;
+  --fog-color: var(--whimsy-sky);
+  --mote-color: var(--whimsy-horizon);
+}
+:root[data-theme='whimsical'] .atmosphere::before { --wash: var(--whimsy-sky); }
+:root[data-theme='whimsical'] .atmosphere::after { --wash: var(--whimsy-horizon); }
+@media (forced-colors: active) { .atmosphere { display: none; } }
 @keyframes fog-far { from { transform: translateX(0) scale(2); } to { transform: translateX(-100vw) scale(2); } }
 @keyframes fog-near { from { transform: translateX(-140vw) scale(2.8); } to { transform: translateX(0) scale(2.8); } }
 
@@ -1220,7 +1328,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--mote-color, var(--color-accent));
   opacity: 0;
 }
 .motion-ready .motes i { animation: mote var(--t, 34s) linear var(--d, 0s) infinite; }
@@ -1232,7 +1340,7 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 .motes i:nth-child(6) { --x: 91vw; --t: 36s; --d: -8s; --sway: -3vw; }
 @keyframes mote {
   0% { opacity: 0; transform: translate(0, 0); }
-  12%, 70% { opacity: .55; }
+  12%, 70% { opacity: var(--mote-opacity); }
   100% { opacity: 0; transform: translate(var(--sway, 4vw), -58vh); }
 }
 @keyframes wash-a { to { transform: translate(34vw, 22vh) scale(1.2); } }
@@ -1260,6 +1368,18 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
   background: linear-gradient(to bottom, rgb(60 30 110 / .18) 0%, transparent 35%, rgb(18 12 40 / .7) 72%, rgb(18 12 40 / .7) 90%, var(--color-base) 100%);
 }
 
+:root[data-theme='whimsical'] .arrival-art img { filter: var(--whimsy-art-filter); }
+:root[data-theme='whimsical'] .arrival::after {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--whimsy-sky) 19%, transparent),
+    rgb(21 11 33 / .35) 35%, rgb(21 11 33 / .85) 80%, rgb(21 11 33 / .87) 94%, var(--color-base) 100%);
+}
+:root[data-theme='whimsical'] .arrival .eyebrow { color: #f4d5ff; }
+:root[data-theme='whimsical'] .arrival .button:not(.button-quiet) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
 /* Page-to-page: the old page lifts away and the new one settles in; the
    masthead and the site switch stay put. */
 .site-header { view-transition-name: site-header; }
@@ -1271,6 +1391,10 @@ main :is(p, li, figcaption, dd, h3) > a:not([class]):hover,
 @keyframes page-in { from { opacity: 0; transform: translateY(18px); } }
 
 /* "Pause all motion" (the .response-still class) also shows everything. */
+.response-still { scroll-behavior: auto; }
+.response-still::view-transition-group(*),
+.response-still::view-transition-old(*),
+.response-still::view-transition-new(*) { animation: none !important; }
 .response-still [data-reveal], .response-still [data-reveal] > *, .response-still [data-reveal-item], .response-still [data-reveal]::before { opacity: 1 !important; transform: none !important; }
 .response-still .atmosphere::before, .response-still .atmosphere::after, .response-still .fog, .response-still .motes i { animation: none !important; }
 

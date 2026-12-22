@@ -15,16 +15,22 @@ const other = 'https://probablyfine.dev/?utm_source=maxfieldallison&utm_medium=s
     <span class="site-switch-side is-here"><span class="site-switch-name">Portfolio</span><span class="site-switch-host">maxfieldallison.com</span></span>
     <span class="site-switch-side"><span class="site-switch-name">Writing, software &amp; play</span><span class="site-switch-host">probablyfine.dev</span></span>
   </a>
-  {/* Theme: a native select under a small label, so it opens the platform's
-      own picker and works with a keyboard. Hidden until /js/theme.js runs. */}
-  <label class="theme-select">
-    <span class="theme-select-icon" aria-hidden="true"></span>
-    <span class="theme-select-text" data-theme-label aria-hidden="true">Dark</span>
-    <select data-theme-select aria-label="Choose a color theme">
-      <option value="light">Light</option>
-      <option value="twilight">Twilight</option>
-      <option value="dark" selected>Dark</option>
-      <option value="oled">OLED</option>
-    </select>
-  </label>
+  <div class="theme-controls">
+    <label class="theme-select">
+      <span class="theme-select-icon" aria-hidden="true"></span>
+      <span class="theme-select-text" data-theme-label aria-hidden="true">Auto</span>
+      <select data-theme-select aria-label="Theme">
+        <option value="auto" selected>Auto</option>
+        <option value="light">Light</option>
+        <option value="twilight">Twilight</option>
+        <option value="dark">Dark</option>
+        <option value="oled">OLED</option>
+        <option value="whimsical">Whimsical</option>
+      </select>
+    </label>
+    <button type="button" class="motion-toggle" data-arcology-motion aria-pressed="false" title="Pause motion">
+      <span class="motion-toggle-icon" aria-hidden="true"></span>
+      <span class="motion-toggle-text">Pause motion</span>
+    </button>
+  </div>
 </div>

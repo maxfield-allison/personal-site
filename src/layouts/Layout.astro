@@ -87,14 +87,19 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-occasion-mode="off">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e0f11" />
     {/* Applies a saved theme choice before first paint. */}
-    <script is:inline src="/js/theme.js"></script>
+    <script is:inline src="/js/theme-boot.js"></script>
+    <script is:inline src="/arcology-time/arcology-time.js"></script>
+    <link rel="stylesheet" href="/arcology-time/arcology-time.css" />
+    <link rel="stylesheet" href="/js/fjord.css" />
+    <script is:inline defer src="/js/theme-site.js"></script>
+    <script is:inline defer src="/js/fjord.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -158,6 +163,7 @@ const personLd = {
         <div class="atmosphere" aria-hidden="true"><span class="fog fog-far"></span><span class="fog fog-near"></span><span class="motes"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
         <a href="#main-content" class="skip-link" data-track="skip-link">Skip to content</a>
         <Nav />
+        <div data-fjord="portfolio" aria-hidden="true"></div>
         <main id="main-content" tabindex="-1" class="flex-1">
           <slot />
         </main>

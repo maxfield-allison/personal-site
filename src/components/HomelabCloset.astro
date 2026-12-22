@@ -85,8 +85,8 @@ const states = [
   .closet-pane { display: none; }
   .closet-pane img { display: block; width: 100%; height: auto; border: 0; }
   .closet-pane img[data-set='light'] { display: none; }
-  :global(:root[data-theme='light']) .closet-pane img[data-set='dark'] { display: none; }
-  :global(:root[data-theme='light']) .closet-pane img[data-set='light'] { display: block; }
+  :global(:root:is([data-theme='light'], [data-whimsy='day'])) .closet-pane img[data-set='dark'] { display: none; }
+  :global(:root:is([data-theme='light'], [data-whimsy='day'])) .closet-pane img[data-set='light'] { display: block; }
 
   #closet-normal:checked ~ .closet-plate [data-pane='normal'],
   #closet-backup-window:checked ~ .closet-plate [data-pane='backup-window'],
