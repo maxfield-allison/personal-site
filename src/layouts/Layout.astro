@@ -1,4 +1,5 @@
 ---
+import { themeAsset } from '../lib/theme-asset';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
@@ -94,12 +95,12 @@ const personLd = {
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e0f11" />
     {/* Applies a saved theme choice before first paint. */}
-    <script is:inline src="/js/theme-boot.js"></script>
-    <script is:inline src="/arcology-time/arcology-time.js"></script>
-    <link rel="stylesheet" href="/arcology-time/arcology-time.css" />
-    <link rel="stylesheet" href="/js/fjord.css" />
-    <script is:inline defer src="/js/theme-site.js"></script>
-    <script is:inline defer src="/js/fjord.js"></script>
+    <script is:inline src={themeAsset('/js/theme-boot.js')}></script>
+    <script is:inline src={themeAsset('/arcology-time/arcology-time.js')}></script>
+    <link rel="stylesheet" href={themeAsset('/arcology-time/arcology-time.css')} />
+    <link rel="stylesheet" href={themeAsset('/js/fjord.css')} />
+    <script is:inline defer src={themeAsset('/js/theme-site.js')}></script>
+    <script is:inline defer src={themeAsset('/js/fjord.js')}></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -134,7 +135,7 @@ const personLd = {
     <meta name="twitter:image" content={ogImage.href} />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     <ClientRouter />
-    <script is:inline defer src="/js/palette.js"></script>
+    <script is:inline defer src={themeAsset('/js/palette.js')}></script>
     {/* Self-hosted, privacy-friendly analytics (Umami on the homelab cluster).
         Served first-party from /pf-insights/* (CF Worker forwards to the K8s
         origin, Traefik proxies to Umami) so ad-blockers don't drop it as a
