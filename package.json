@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/shared/headers.mjs --check && node scripts/check-tracking.mjs && node scripts/copy-fonts.mjs && node scripts/check-og.mjs",
     "build": "astro check && astro build",
+    "postbuild": "node scripts/redirect-cards.mjs && node scripts/check-share-pages.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "fonts": "node scripts/copy-fonts.mjs",
