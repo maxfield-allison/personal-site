@@ -133,6 +133,7 @@ const personLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage.href} />
+    <meta name="twitter:image:alt" content={ogAlt ?? ogCardAlt(ogImage.pathname) ?? title} />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     <ClientRouter />
     <script is:inline defer src={themeAsset('/js/palette.js')}></script>
