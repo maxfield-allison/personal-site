@@ -14,9 +14,11 @@ interface Props {
   /** Heading for the figure, read by screen readers and shown above it. */
   label?: string;
   class?: string;
+  /** Hide the facts when the surrounding header already shows them. */
+  showFacts?: boolean;
 }
 
-const { glance, label = 'At a glance', class: className } = Astro.props;
+const { glance, label = 'At a glance', class: className, showFacts = true } = Astro.props;
 ---
 
 <figure class:list={['glance', `glance-${glance.kind}`, className]} data-reveal>
@@ -42,7 +44,7 @@ const { glance, label = 'At a glance', class: className } = Astro.props;
       </div>
     ))}
   </div>
-  {glance.facts.length > 0 && (
+  {showFacts && glance.facts.length > 0 && (
     <dl class="glance-facts">
       {glance.facts.map((fact) => (
         <div class="glance-fact">
