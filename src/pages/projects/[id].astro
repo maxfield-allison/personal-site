@@ -32,6 +32,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { title, summary, kind, stack, links, license, signal, glance } = project.data;
+const bannerFacts = glance?.facts ?? [];
+const hasBannerFacts = bannerFacts.length > 0;
 // A study may say more than its card: its own opening line, status detail,
 // kicker and account of who did what.
 const lead = project.data.lead ?? summary;
@@ -101,20 +103,34 @@ const softwareLd = repoLink
         <a href="/projects" class="button button-small button-quiet" data-track="case-study-index">All work</a>
         <span class="unit-status"><span class={`light light-${signal}`} aria-hidden="true"></span><span>{SIGNAL_LABEL[signal]}</span>{state && <span class="unit-state">{state}</span>}</span>
       </div>
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      <h1 class="page-title">{title}</h1>
-      <p class="page-lead">{lead}</p>
-      {role && (
-        <dl class="case-role">
-          <div>
-            <dt>Who did what</dt>
-            <dd>{role}</dd>
-          </div>
-        </dl>
-      )}
+      <div class:list={['study-banner', { 'has-facts': hasBannerFacts }]}>
+        <div>
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          <h1 class="page-title">{title}</h1>
+          <p class="page-lead">{lead}</p>
+          {role && (
+            <dl class="case-role">
+              <div>
+                <dt>Who did what</dt>
+                <dd>{role}</dd>
+              </div>
+            </dl>
+          )}
+        </div>
+        {hasBannerFacts && (
+          <dl class="study-banner-facts">
+            {bannerFacts.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
     </header>
 
-    {glance && <Glance glance={glance} class="study-figure" />}
+    {glance && <Glance glance={glance} class="study-figure" showFacts={false} />}
 
     {Film && (
       <section class="study-film" aria-label="How it works">
@@ -186,3 +202,49 @@ const softwareLd = repoLink
 </Layout>
 
 <ProseStyles />
+
+<style>
+  .study-banner {
+    display: grid;
+    gap: 24px;
+  }
+
+  .study-banner-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 14px 24px;
+    margin: 0;
+    padding: clamp(16px, 2.4vw, 24px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .study-banner-facts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+  }
+
+  .study-banner-facts dt {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-ink-dim);
+  }
+
+  .study-banner-facts dd {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  @media (min-width: 64rem) {
+    .study-banner.has-facts {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+</style>
